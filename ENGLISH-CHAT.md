@@ -58,6 +58,8 @@
 | unsubscribe     | /ˌʌnsəbˈskraɪb/   | відписатися                               | функція, яку повертає `subscribeToChat`       |
 | broadcast       | /ˈbrɔːdkɑːst/     | транслювати, розсилати всім               | `socket.broadcast.emit`                       |
 | room            | /ruːm/            | кімната                                   | `socket.join("room1")`                        |
+| upstream        | /ˈʌpstriːm/       | віддалена гілка, з якою пов'язана локальна | `git push -u origin <branch>`                 |
+| rename          | /ˌriːˈneɪm/       | перейменувати                             | `git branch -m old new`                       |
 | typo            | /ˈtaɪpəʊ/         | одруківка                                 | `"conection"` замість `"connection"`          |
 | silently        | /ˈsaɪləntli/      | мовчки, без помилки                       | обробник мовчки не спрацьовує                 |
 | built-in        | /ˌbɪltˈɪn/        | вбудований                                | подія `connection`                            |
@@ -505,6 +507,28 @@ Built-in events (`connection`, `disconnect`, `connect`) are plain strings. Custo
 
 ---
 
+### 2.23 No upstream branch and renaming a branch
+
+`git push` fails with "has no upstream branch" when the branch is new and git does not know where to push it. The first push needs `-u`.
+
+> `git push` падає з "has no upstream branch", коли гілка нова і git не знає, куди її пушити. Перший пуш потребує `-u`.
+
+```bash
+git push -u origin webSocket_io   # first time: links the local branch to origin
+git push                          # after that
+```
+
+To fix a typo in a branch name, rename it with `git branch -m`. The new name must not be taken by another branch.
+
+> Щоб виправити одруківку в назві гілки, перейменуй її через `git branch -m`. Нова назва не має бути зайнята іншою гілкою.
+
+```bash
+git branch -m wenSocket_io webSocket_io
+# fatal: a branch named 'webSocket_io' already exists  -> delete or rename the old one first
+```
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -525,6 +549,7 @@ Built-in events (`connection`, `disconnect`, `connect`) are plain strings. Custo
 | `res.json` sends 200 by default, so I set the status only when it is different.                 | `res.json` за замовчуванням надсилає 200, тому статус я задаю лише коли він інший.         |
 | Each folder has an `index.js` that re-exports its modules.                                      | У кожній папці є `index.js`, який реекспортує її модулі.                                   |
 | A typo in an event name fails silently, so I log inside the handler first.                      | Помилка в назві події не дає жодної помилки, тому спершу я ставлю лог в обробнику.          |
+| The first push of a new branch needs `-u` to set the upstream.                                  | Перший пуш нової гілки потребує `-u`, щоб задати upstream.                                  |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -551,6 +576,8 @@ Built-in events (`connection`, `disconnect`, `connect`) are plain strings. Custo
 | `Cannot read properties of undefined (reading 'find')`          | не можу прочитати властивість `find` у `undefined`                        |
 | `[nodemon] restarting due to changes...`                        | nodemon перезапускається через зміни                                      |
 | `Found another Vite dev process for this project`               | знайдено інший процес Vite dev для цього проєкту                          |
+| `The current branch X has no upstream branch.`                  | поточна гілка X не має віддаленої гілки (потрібен `push -u`)              |
+| `fatal: a branch named 'X' already exists`                      | гілка з назвою X уже існує                                                |
 
 ---
 
@@ -561,3 +588,4 @@ Built-in events (`connection`, `disconnect`, `connect`) are plain strings. Custo
 | 2026-11-29 | Перша версія: словник з файлів `02-socket`, 17 тем, фрази, повідомлення     |
 | 2026-11-29 | Теми 2.18–2.21: `res.json` vs `res.status`, `module.exports`, `index.js` у папці, `git check-ignore`; 9 слів, 3 фрази |
 | 2026-11-29 | Тема 2.22: одруківка `"conection"` у назві події; 3 слова, 1 фраза |
+| 2026-11-29 | Тема 2.23: no upstream, перейменування гілки; 2 слова, 1 фраза, 2 повідомлення |
