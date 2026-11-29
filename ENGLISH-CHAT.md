@@ -1,0 +1,533 @@
+# English for Developers: Chat (Socket.io)
+
+Англійська з файлів чату `02-socket` (сервер + клієнт) і теми 2 з `МОДУЛЬ-8-ПІДГОТОВКА.md`.
+
+Як працювати:
+
+1. **Словник** — прочитати слово вголос за транскрипцією, знайти його в коді (колонка «Де в коді»).
+2. **Теми** — прочитати англійський блок, сказати своїми словами, потім звірити з перекладом нижче.
+3. **Фрази для співбесіди** — вивчити напам'ять 2–3 за раз.
+4. **Повідомлення про помилки** — їх ти бачиш у терміналі й консолі щодня.
+
+Файл оновлюється разом з кодом чату. Що додано — у розділі «Оновлення» внизу.
+
+---
+
+## Частина 1. Словник
+
+### 1.1 Загальні слова чату
+
+| Word          | Transcription  | Переклад                        | Де в коді                                   |
+| ------------- | -------------- | ------------------------------- | ------------------------------------------- |
+| chat          | /tʃæt/         | чат, переписка                  | `Chat.jsx`, `<h2>Chat</h2>`                 |
+| message       | /ˈmesɪdʒ/      | повідомлення                    | `Message`, `messages`, `getMessages`        |
+| author        | /ˈɔːθər/       | автор                           | `author` у моделі й формі                   |
+| body          | /ˈbɒdi/        | тіло, текст (повідомлення)      | `body` у моделі й формі                     |
+| send          | /send/         | надіслати                       | кнопка `Send`, `handleSend`                 |
+| new           | /njuː/         | новий                           | `NEW_MESSAGE`, `onNewMessage`               |
+| success       | /səkˈses/      | успіх                           | `NEW_MESSAGE_SUCCESS`                       |
+| error         | /ˈerər/        | помилка                         | `NEW_MESSAGE_ERROR`, `setError`             |
+| history       | /ˈhɪstəri/     | історія                         | історія повідомлень (`GET /api/messages`)   |
+| client        | /ˈklaɪənt/     | клієнт                          | папка `client`, `tests/client.js`           |
+| server        | /ˈsɜːrvər/     | сервер                          | папка `server`, `new Server(...)`           |
+| real-time     | /ˌrɪəl ˈtaɪm/  | у реальному часі                | тема 2                                      |
+| tab           | /tæb/          | вкладка (браузера)              | «відкрий дві вкладки»                       |
+| bot           | /bɒt/          | бот                             | `process.argv[2] ?? "Bot"`                  |
+| reason        | /ˈriːzn/       | причина                         | `socket.on("disconnect", (reason) => ...)`  |
+| payload       | /ˈpeɪləʊd/     | корисні дані (що передаємо)     | `createMessage = (payload) => ...`          |
+| data          | /ˈdeɪtə/       | дані                            | `res.data`, `process.stdin.on("data")`      |
+| limit         | /ˈlɪmɪt/       | обмеження, ліміт                | `?limit=20`, `.limit(limit)`                |
+| reverse       | /rɪˈvɜːrs/     | розвернути (порядок)            | `messages.reverse()`                        |
+| sort          | /sɔːrt/        | сортувати                       | `.sort({ createdAt: -1 })`                  |
+| prev (previous)| /ˈpriːviəs/   | попередній                      | `setMessages((prev) => [...prev, msg])`     |
+
+### 1.2 Socket.io і мережа
+
+| Word            | Transcription     | Переклад                                  | Де в коді                                     |
+| --------------- | ----------------- | ----------------------------------------- | --------------------------------------------- |
+| socket          | /ˈsɒkɪt/          | сокет, «розетка» — точка з'єднання        | `socket.js`, `const socket = io(...)`         |
+| connection      | /kəˈnekʃn/        | з'єднання, підключення                    | `io.on("connection", ...)`                    |
+| connect         | /kəˈnekt/         | підключитися                              | `socket.on("connect")`, `mongoose.connect`    |
+| connected       | /kəˈnektɪd/       | підключений                               | `console.log("connected:", socket.id)`        |
+| disconnect      | /ˌdɪskəˈnekt/     | відключитися                              | `socket.on("disconnect")`                     |
+| event           | /ɪˈvent/          | подія                                     | `SOCKET_EVENTS`                               |
+| emit            | /ɪˈmɪt/           | випускати, надсилати (подію)              | `socket.emit(...)`, `io.emit(...)`            |
+| on              | /ɒn/              | «при», слухати подію                      | `socket.on(EVENT, handler)`                   |
+| off             | /ɒf/              | вимкнути, перестати слухати               | `socket.off(EVENT, handler)`                  |
+| subscribe       | /səbˈskraɪb/      | підписатися                               | `subscribeToChat`                             |
+| unsubscribe     | /ˌʌnsəbˈskraɪb/   | відписатися                               | функція, яку повертає `subscribeToChat`       |
+| broadcast       | /ˈbrɔːdkɑːst/     | транслювати, розсилати всім               | `socket.broadcast.emit`                       |
+| room            | /ruːm/            | кімната                                   | `socket.join("room1")`                        |
+| join            | /dʒɔɪn/           | приєднатися                               | `socket.join(room)`                           |
+| leave           | /liːv/            | вийти, покинути                           | `socket.leave(room)`                          |
+| acknowledgement (ack) | /əkˈnɒlɪdʒmənt/ | підтвердження (отримання)           | `socket.emit(ev, data, (res) => ...)`         |
+| handshake       | /ˈhændʃeɪk/       | рукостискання (початок з'єднання)         | `socket.handshake`, фрейм `0{"sid":...}`      |
+| upgrade         | /ˈʌpɡreɪd/        | оновлення, перехід (HTTP → WebSocket)     | заголовок `Upgrade: websocket`                |
+| polling         | /ˈpəʊlɪŋ/         | опитування (регулярні запити)             | `transport=polling`                           |
+| transport       | /ˈtrænspɔːrt/     | транспорт, спосіб передачі                | `transport close`, `transport=websocket`      |
+| frame           | /freɪm/           | кадр, фрейм (шматок даних у WS)           | DevTools → WS → Messages                      |
+| origin          | /ˈɒrɪdʒɪn/        | джерело (протокол + домен + порт)         | `cors: { origin: "http://localhost:5173" }`   |
+| port            | /pɔːrt/           | порт                                      | `PORT`, `5000`, `5173`                        |
+| listen          | /ˈlɪsn/           | слухати                                   | `httpServer.listen(PORT)`                     |
+| request (req)   | /rɪˈkwest/        | запит                                     | `(req, res, next)`                            |
+| response (res)  | /rɪˈspɒns/        | відповідь                                 | `res.json(...)`, `res.status(...)`            |
+| header          | /ˈhedər/          | заголовок                                 | `res.headersSent`                             |
+| reconnect       | /ˌriːkəˈnekt/     | перепідключитися                          | автоперепідключення Socket.io                 |
+| fallback        | /ˈfɔːlbæk/        | запасний варіант                          | long polling як fallback                      |
+
+### 1.3 Сервер: Express, Mongoose, помилки
+
+| Word           | Transcription    | Переклад                                  | Де в коді                                       |
+| -------------- | ---------------- | ----------------------------------------- | ----------------------------------------------- |
+| require        | /rɪˈkwaɪər/      | вимагати, підключити (модуль)             | `require("express")`                            |
+| module         | /ˈmɒdjuːl/       | модуль                                    | `module.exports`                                |
+| export         | /ˈekspɔːrt/      | експортувати                              | `module.exports = app`                          |
+| router         | /ˈruːtər/        | маршрутизатор                             | `Router()`, `messageRouter`                     |
+| route          | /ruːt/           | маршрут                                   | `routes/`                                       |
+| controller     | /kənˈtrəʊlər/    | контролер (обробник запитів)              | `messageController`                             |
+| middleware     | /ˈmɪdlweər/      | проміжний обробник                        | `middleware/`, `app.use(...)`                   |
+| handler        | /ˈhændlər/       | обробник                                  | `errorHandler`, `mongooseErrorHandler`          |
+| init (initialize) | /ɪˈnɪʃəlaɪz/  | ініціалізувати, запустити                 | `initSocket(httpServer)`                        |
+| create         | /kriˈeɪt/        | створити                                  | `http.createServer`, `Message.create`           |
+| find           | /faɪnd/          | знайти                                    | `Message.find()`                                |
+| get all        | /ɡet ɔːl/        | отримати всі                              | `getAll`                                        |
+| schema         | /ˈskiːmə/        | схема (опис структури)                    | `new Schema({...})`                             |
+| model          | /ˈmɒdl/          | модель                                    | `model("Message", messageSchema)`               |
+| required       | /rɪˈkwaɪərd/     | обов'язковий                              | `required: true`                                |
+| trim           | /trɪm/           | обрізати (пробіли з країв)                | `trim: true`, `body.trim()`                     |
+| min length     | /mɪn leŋθ/       | мінімальна довжина                        | `minLength: 2`                                  |
+| max length     | /mæks leŋθ/      | максимальна довжина                       | `maxLength: 500`                                |
+| timestamps     | /ˈtaɪmstæmps/    | позначки часу                             | `{ timestamps: true }` → `createdAt`, `updatedAt` |
+| created at     | /kriˈeɪtɪd æt/   | створено о                                | `createdAt`                                     |
+| updated at     | /ʌpˈdeɪtɪd æt/   | оновлено о                                | `updatedAt`                                     |
+| validation     | /ˌvælɪˈdeɪʃn/    | перевірка (даних)                         | `ValidationError`                               |
+| cast           | /kɑːst/          | перетворити тип                           | `CastError` (невалідний `_id`)                  |
+| invalid        | /ɪnˈvælɪd/       | недійсний                                 | `` `Invalid ${err.path}` ``                     |
+| already exists | /ɔːlˈredi ɪɡˈzɪsts/ | уже існує                              | `title: "Already exists"`                       |
+| status         | /ˈsteɪtəs/       | статус, стан                              | `res.status(422)`                               |
+| unable         | /ʌnˈeɪbl/        | не в змозі                                | `"Unable to start server"`                      |
+| environment    | /ɪnˈvaɪrənmənt/  | оточення, середовище                      | `process.env`                                   |
+| exit code      | /ˈeksɪt kəʊd/    | код завершення                            | `process.exitCode = 1`                          |
+| argument (argv)| /ˈɑːrɡjumənt/    | аргумент                                  | `process.argv[2]`                               |
+| buffer (buf)   | /ˈbʌfər/         | буфер (сирі байти)                        | `(buf) => buf.toString()`                       |
+| dependencies   | /dɪˈpendənsiz/   | залежності                                | `dependencies`, `devDependencies`               |
+| script         | /skrɪpt/         | скрипт                                    | `"scripts": { "dev": ... }`                     |
+| created        | /kriˈeɪtɪd/      | створено                                  | `201 Created`, `res.status(201)`                |
+| no content     | /nəʊ ˈkɒntent/   | немає вмісту                              | `204 No Content`, `res.sendStatus(204)`         |
+| timeout        | /ˈtaɪmaʊt/       | час очікування вийшов                     | запит без `res.json` висить до timeout          |
+| property       | /ˈprɒpərti/      | властивість                               | `module.exports.X` додає властивість            |
+| reassign       | /ˌriːəˈsaɪn/     | перепризначити                            | `exports = X` лише перепризначає змінну         |
+| mount          | /maʊnt/          | змонтувати, підключити (роутер на шлях)   | `router.use("/messages", messageRouter)`        |
+| ignore         | /ɪɡˈnɔːr/        | ігнорувати                                | `.gitignore`, `git check-ignore`                |
+| track          | /træk/           | відстежувати                              | файли, які git уже відстежує                    |
+| pattern        | /ˈpætərn/        | шаблон                                    | `node_modules/` у `.gitignore`                  |
+
+### 1.4 Клієнт: React
+
+| Word            | Transcription     | Переклад                                  | Де в коді                                      |
+| --------------- | ----------------- | ----------------------------------------- | ---------------------------------------------- |
+| state           | /steɪt/           | стан                                      | `useState`                                     |
+| effect          | /ɪˈfekt/          | ефект (побічна дія)                       | `useEffect`                                    |
+| cleanup         | /ˈkliːnʌp/        | прибирання                                | `return () => {...}` в `useEffect`             |
+| render          | /ˈrendər/         | відмалювати                               | `createRoot(...).render(...)`                  |
+| root            | /ruːt/            | корінь                                    | `<div id="root">`, `createRoot`                |
+| strict mode     | /strɪkt məʊd/     | суворий режим                             | `<StrictMode>`                                 |
+| prevent default | /prɪˈvent dɪˈfɔːlt/ | скасувати стандартну дію               | `e.preventDefault()`                           |
+| submit          | /səbˈmɪt/         | надіслати (форму)                         | `onSubmit`, `type="submit"`                    |
+| placeholder     | /ˈpleɪshəʊldər/   | підказка в полі                           | `placeholder="ім'я"`                           |
+| value           | /ˈvæljuː/         | значення                                  | `value={author}`                               |
+| key             | /kiː/             | ключ                                      | `key={m._id}`                                  |
+| styles          | /staɪlz/          | стилі                                     | `Chat.module.css`, `styles.chat`               |
+| stale closure   | /steɪl ˈkləʊʒər/  | застаріле замикання                       | причина `prev => [...prev, m]`                 |
+| base URL        | /beɪs juː ɑːr el/ | базова адреса                             | `axios.create({ baseURL })`                    |
+| preview         | /ˈpriːvjuː/       | попередній перегляд                       | `"preview": "vite preview"`                    |
+| build           | /bɪld/            | збірка                                    | `"build": "vite build"`                        |
+| lint            | /lɪnt/            | перевірка коду лінтером                   | `"lint": "oxlint"`                             |
+
+---
+
+## Частина 2. Теми: англійською, переклад нижче
+
+### 2.1 What is a real-time chat?
+
+A real-time chat shows new messages to every open tab immediately, without reloading the page.
+
+> Чат у реальному часі показує нові повідомлення в усіх відкритих вкладках одразу, без перезавантаження сторінки.
+
+Our chat stores messages in MongoDB. The history comes over HTTP, new messages come over Socket.io.
+
+> Наш чат зберігає повідомлення в MongoDB. Історія приходить через HTTP, нові повідомлення — через Socket.io.
+
+### 2.2 HTTP vs WebSocket
+
+In HTTP, the client always starts: it sends a request and waits for a response. The server cannot send data on its own.
+
+> У HTTP завжди починає клієнт: надсилає запит і чекає на відповідь. Сервер не може надіслати дані сам.
+
+WebSocket keeps one open connection. Both sides can send data at any time.
+
+> WebSocket тримає одне відкрите з'єднання. Обидві сторони можуть надсилати дані будь-коли.
+
+The connection starts as a normal HTTP request with the header `Upgrade: websocket`. The server answers `101 Switching Protocols`.
+
+> З'єднання починається як звичайний HTTP-запит із заголовком `Upgrade: websocket`. Сервер відповідає `101 Switching Protocols`.
+
+### 2.3 What Socket.io adds
+
+Socket.io is a library on top of WebSocket. It adds named events, automatic reconnection, rooms and acknowledgements.
+
+> Socket.io — бібліотека поверх WebSocket. Вона додає іменовані події, автоматичне перепідключення, кімнати й підтвердження.
+
+If WebSocket is blocked, Socket.io falls back to HTTP long polling.
+
+> Якщо WebSocket заблоковано, Socket.io переходить на запасний варіант — HTTP long polling.
+
+A native `WebSocket` cannot connect to a Socket.io server, because the protocols are different.
+
+> Нативний `WebSocket` не може підключитися до Socket.io-сервера, бо протоколи різні.
+
+### 2.4 emit, on, off
+
+`emit` sends an event. `on` listens for an event. `off` stops listening.
+
+> `emit` надсилає подію. `on` слухає подію. `off` перестає слухати.
+
+```js
+socket.emit("NEW_MESSAGE", { author, body }); // send
+socket.on("NEW_MESSAGE_SUCCESS", onNewMessage); // listen
+socket.off("NEW_MESSAGE_SUCCESS", onNewMessage); // stop listening
+```
+
+You must pass the same function to `off` that you passed to `on`.
+
+> В `off` треба передати ту саму функцію, яку передали в `on`.
+
+### 2.5 Who receives the event?
+
+`socket.emit` sends to this client only. `io.emit` sends to everyone, including the sender.
+
+> `socket.emit` надсилає лише цьому клієнту. `io.emit` надсилає всім, разом з відправником.
+
+`socket.broadcast.emit` sends to everyone except the sender.
+
+> `socket.broadcast.emit` надсилає всім, крім відправника.
+
+In our chat, a new message goes to everyone (`io.emit`), and an error goes only to the sender (`socket.emit`).
+
+> У нашому чаті нове повідомлення йде всім (`io.emit`), а помилка — лише відправнику (`socket.emit`).
+
+### 2.6 Rooms
+
+A room is a group of sockets on the server. The client does not know about rooms; the server adds it.
+
+> Кімната — група сокетів на сервері. Клієнт про кімнати не знає, його додає сервер.
+
+```js
+socket.join("js");
+io.to("js").emit("NEW_MESSAGE_SUCCESS", message);
+```
+
+Every socket is automatically in a room with its own id.
+
+> Кожен сокет автоматично перебуває в кімнаті зі своїм id.
+
+### 2.7 Acknowledgement
+
+An acknowledgement is a callback passed as the last argument of `emit`. The other side calls it to reply to this exact event.
+
+> Підтвердження (ack) — це callback, переданий останнім аргументом `emit`. Інша сторона викликає його, щоб відповісти саме на цю подію.
+
+It works like a response in HTTP: you know if your message was saved or not.
+
+> Це працює як відповідь у HTTP: ти знаєш, збереглося твоє повідомлення чи ні.
+
+### 2.8 Socket.io with Express
+
+Socket.io needs a Node HTTP server, not an Express app. So we create the server explicitly.
+
+> Socket.io потрібен HTTP-сервер Node, а не Express-додаток. Тому сервер створюємо явно.
+
+```js
+const httpServer = http.createServer(app);
+initSocket(httpServer);
+httpServer.listen(PORT);
+```
+
+If you call `app.listen` instead, Express creates a second server without sockets.
+
+> Якщо замість цього викликати `app.listen`, Express створить другий сервер, без сокетів.
+
+### 2.9 CORS
+
+The browser blocks requests to another origin. An origin is protocol, domain and port together.
+
+> Браузер блокує запити на інший origin. Origin — це протокол, домен і порт разом.
+
+Our client runs on port 5173 and the server on port 5000, so they are different origins.
+
+> Наш клієнт працює на порту 5173, а сервер — на 5000, тому це різні origin.
+
+For REST we use the `cors` package. For Socket.io we set `cors` in the `Server` options.
+
+> Для REST використовуємо пакет `cors`. Для Socket.io задаємо `cors` в опціях `Server`.
+
+CORS is a browser rule. A Node client is not affected.
+
+> CORS — правило браузера. Node-клієнта воно не стосується.
+
+### 2.10 The Message model
+
+The schema describes the fields: `author` and `body`. Both are required strings.
+
+> Схема описує поля: `author` і `body`. Обидва — обов'язкові рядки.
+
+`trim` removes spaces at the start and the end. `minLength` and `maxLength` limit the length.
+
+> `trim` прибирає пробіли на початку й у кінці. `minLength` і `maxLength` обмежують довжину.
+
+`timestamps: true` adds `createdAt` and `updatedAt` automatically.
+
+> `timestamps: true` автоматично додає `createdAt` і `updatedAt`.
+
+### 2.11 Message history over REST
+
+The client asks for the history once, with `GET /api/messages?limit=20`.
+
+> Клієнт один раз просить історію через `GET /api/messages?limit=20`.
+
+The server sorts by `createdAt` descending, takes the last twenty and reverses them, so the oldest message comes first.
+
+> Сервер сортує за `createdAt` за спаданням, бере останні двадцять і розвертає, тож найстаріше повідомлення йде першим.
+
+### 2.12 Error handling
+
+An error inside a socket handler does not go to the Express error handler. So every async socket handler needs `try/catch`.
+
+> Помилка в обробнику сокета не потрапляє в Express error handler. Тому кожному async-обробнику сокета потрібен `try/catch`.
+
+A validation error returns status 422, an invalid id returns 400, a duplicate returns 409.
+
+> Помилка валідації повертає статус 422, невалідний id — 400, дублікат — 409.
+
+### 2.13 Subscribing in React
+
+We subscribe inside `useEffect` and return a cleanup function that unsubscribes.
+
+> Підписуємось усередині `useEffect` і повертаємо функцію очищення, яка відписує.
+
+In development, Strict Mode runs the effect twice. Without cleanup, every message would appear twice.
+
+> У режимі розробки Strict Mode запускає ефект двічі. Без очищення кожне повідомлення з'являлося б двічі.
+
+The socket is created once, outside the component, in `api/ws.js`.
+
+> Сокет створюється один раз, поза компонентом, у `api/ws.js`.
+
+### 2.14 Stale closure
+
+An effect with an empty dependency array runs once. Inside it, `messages` is always the initial empty array.
+
+> Ефект із порожнім масивом залежностей запускається один раз. Усередині нього `messages` — завжди початковий порожній масив.
+
+So we use the updater function: `setMessages((prev) => [...prev, msg])`. `prev` is always the latest state.
+
+> Тому використовуємо функцію-оновлювач: `setMessages((prev) => [...prev, msg])`. `prev` — завжди найсвіжіший стан.
+
+### 2.15 We do not add our own message
+
+The sender does not add the message to the state. The server sends it to everyone with `io.emit`, including the sender.
+
+> Відправник не додає повідомлення в стан сам. Сервер надсилає його всім через `io.emit`, разом з відправником.
+
+If we added it locally too, the sender would see it twice.
+
+> Якби ми додали його ще й локально, відправник побачив би його двічі.
+
+### 2.16 Testing without a browser
+
+`tests/client.js` is a terminal client. Every line you type becomes a new message.
+
+> `tests/client.js` — клієнт для терміналу. Кожен введений рядок стає новим повідомленням.
+
+Run it in two terminals with different names and you will see the messages in both.
+
+> Запусти його у двох терміналах з різними іменами — і побачиш повідомлення в обох.
+
+### 2.17 Frames in DevTools
+
+In DevTools, open Network, filter WS, and choose the Messages tab.
+
+> У DevTools відкрий Network, фільтр WS, і вибери вкладку Messages.
+
+`42` means an Engine.io message (4) that carries a Socket.io event (2). `2` and `3` are ping and pong.
+
+> `42` означає повідомлення Engine.io (4), яке несе подію Socket.io (2). `2` і `3` — ping і pong.
+
+### 2.18 `res.json` or `res.status(200).json`?
+
+`res.json(data)` already sends status 200. Writing `res.status(200).json(data)` does the same thing, it is just longer.
+
+> `res.json(data)` уже надсилає статус 200. `res.status(200).json(data)` робить те саме, просто довше.
+
+You need `status()` only when the code is not 200.
+
+> `status()` потрібен лише тоді, коли код не 200.
+
+```js
+res.json(messages);                  // 200 OK — read
+res.status(201).json(createdUser);   // 201 Created — new resource
+res.sendStatus(204);                 // 204 No Content — deleted, no body
+res.status(422).json({ errors });    // 422 — validation failed
+```
+
+After a successful POST, the REST convention is 201 Created, not 200.
+
+> Після успішного POST за домовленістю REST повертають 201 Created, а не 200.
+
+The order matters: first `status`, then `json`. `res.json(data).status(201)` has no effect, because the response is already sent.
+
+> Порядок важливий: спершу `status`, потім `json`. `res.json(data).status(201)` нічого не змінить, бо відповідь уже надіслана.
+
+`res.status(201)` alone sends nothing. The request hangs until it times out.
+
+> `res.status(201)` сам по собі нічого не надсилає. Запит висить, поки не спливе таймаут.
+
+### 2.19 `module.exports = X` or `module.exports.X = X`?
+
+`module.exports = CONSTANTS` exports the object itself. `require` returns `{ SOCKET_EVENTS }`.
+
+> `module.exports = CONSTANTS` експортує сам об'єкт. `require` повертає `{ SOCKET_EVENTS }`.
+
+`module.exports.CONSTANTS = CONSTANTS` adds a property. `require` returns `{ CONSTANTS: { SOCKET_EVENTS } }` — one extra level.
+
+> `module.exports.CONSTANTS = CONSTANTS` додає властивість. `require` повертає `{ CONSTANTS: { SOCKET_EVENTS } }` — на один рівень більше.
+
+```js
+module.exports = CONSTANTS;
+const { SOCKET_EVENTS } = require("./constants"); // works
+
+module.exports.CONSTANTS = CONSTANTS;
+const { SOCKET_EVENTS } = require("./constants"); // undefined!
+```
+
+Use `module.exports = X` for one thing. Use `module.exports.a = ...` for several separate things, like controller functions.
+
+> `module.exports = X` — коли експортуєш одну річ. `module.exports.a = ...` — коли кілька окремих, як функції контролера.
+
+`exports = X` without `module.` does not work. It only reassigns a local variable; `require` still returns the empty `module.exports`.
+
+> `exports = X` без `module.` не працює. Це лише перезаписує локальну змінну; `require` і далі повертає порожній `module.exports`.
+
+### 2.20 `index.js` in a folder
+
+When you `require` a folder, Node looks for `index.js` inside it.
+
+> Коли робиш `require` папки, Node шукає в ній `index.js`.
+
+```js
+require("../models"); // = require("../models/index.js")
+```
+
+`models/index.js` collects all models into one object. A controller imports what it needs in one line.
+
+> `models/index.js` збирає всі моделі в один об'єкт. Контролер імпортує потрібне одним рядком.
+
+```js
+// models/index.js
+module.exports.Message = require("./messageModel");
+
+// controller
+const { Message } = require("../models");
+```
+
+If you rename a model file, you change only `index.js`, not every controller.
+
+> Якщо перейменуєш файл моделі, правиш лише `index.js`, а не кожен контролер.
+
+`routes/index.js` is different: it is the main router. It mounts sub-routers on paths and exports one function.
+
+> `routes/index.js` інший: це головний роутер. Він монтує під-роутери на шляхи й експортує одну функцію.
+
+An empty `index.js` returns `{}`. Then `const { Message } = require("../models")` is `undefined`, and the error appears only on the first request.
+
+> Порожній `index.js` повертає `{}`. Тоді `const { Message } = require("../models")` — це `undefined`, і помилка з'явиться лише при першому запиті.
+
+### 2.21 Why `git check-ignore` if there is `.gitignore`?
+
+`.gitignore` is the rule. `git check-ignore -v <path>` checks that the rule really applies to this path.
+
+> `.gitignore` — це правило. `git check-ignore -v <шлях>` перевіряє, що правило справді діє на цей шлях.
+
+```bash
+git check-ignore -v 02-socket/server/node_modules
+# .gitignore:1:node_modules/   02-socket/server/node_modules
+```
+
+It shows which file and which line ignore the path. Empty output means the path is not ignored.
+
+> Команда показує, який файл і який рядок ігнорують шлях. Порожній вивід означає, що шлях не ігнорується.
+
+Common reasons: `.gitignore` is in the wrong folder, the pattern starts with `/`, or the files were committed before.
+
+> Типові причини: `.gitignore` не в тій папці, шаблон починається з `/`, або файли вже закомітили раніше.
+
+`.gitignore` does not affect files that git already tracks.
+
+> `.gitignore` не впливає на файли, які git уже відстежує.
+
+---
+
+## Частина 3. Фрази для співбесіди
+
+| English                                                                                         | Українською                                                                                |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| I built a real-time chat with Socket.io, Express and MongoDB.                                   | Я зробив чат у реальному часі на Socket.io, Express і MongoDB.                             |
+| The history is loaded over REST, and new messages are pushed over WebSocket.                    | Історія завантажується через REST, а нові повідомлення надходять через WebSocket.          |
+| The server broadcasts a new message to all connected clients.                                   | Сервер розсилає нове повідомлення всім підключеним клієнтам.                               |
+| Validation errors are sent only to the sender.                                                  | Помилки валідації надсилаються лише відправнику.                                           |
+| I attach Socket.io to the HTTP server, not to the Express app.                                  | Я під'єдную Socket.io до HTTP-сервера, а не до Express-додатка.                            |
+| I subscribe in `useEffect` and unsubscribe in the cleanup function.                             | Я підписуюсь у `useEffect` і відписуюсь у функції очищення.                                |
+| The socket is created once, outside the component.                                              | Сокет створюється один раз, поза компонентом.                                              |
+| I use the functional update to avoid a stale closure.                                           | Я використовую функціональне оновлення, щоб уникнути застарілого замикання.                |
+| Event names are stored in constants, the same on the server and the client.                     | Назви подій зберігаються в константах, однакових на сервері й клієнті.                     |
+| Socket.io reconnects automatically, but events sent while offline are lost.                     | Socket.io перепідключається сам, але події, надіслані поки клієнт офлайн, губляться.       |
+| To scale to several servers, you need the Redis adapter.                                        | Щоб масштабувати на кілька серверів, потрібен Redis-адаптер.                               |
+| The client sends a token in `auth`, and the server checks it in middleware.                     | Клієнт надсилає токен в `auth`, а сервер перевіряє його в middleware.                      |
+| After a successful POST, I return 201 Created.                                                  | Після успішного POST я повертаю 201 Created.                                               |
+| `res.json` sends 200 by default, so I set the status only when it is different.                 | `res.json` за замовчуванням надсилає 200, тому статус я задаю лише коли він інший.         |
+| Each folder has an `index.js` that re-exports its modules.                                      | У кожній папці є `index.js`, який реекспортує її модулі.                                   |
+| Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
+| Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
+| I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
+
+---
+
+## Частина 4. Повідомлення в терміналі й консолі
+
+| English                                                         | Що означає                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `MongoDB connected`                                             | MongoDB підключено                                                        |
+| `Server is running on port 5000`                                | сервер працює на порту 5000                                               |
+| `Unable to start server`                                        | не вдається запустити сервер                                              |
+| `connected: <id>` / `disconnected: <id> transport close`        | клієнт підключився / відключився: транспорт закрито                       |
+| `Message validation failed: body: Path 'body' is required.`     | валідація повідомлення не пройшла: поле `body` обов'язкове                |
+| `... is shorter than the minimum allowed length (2).`           | ... коротше за мінімально дозволену довжину (2)                           |
+| `Already exists`                                                | уже існує                                                                 |
+| `Invalid _id`                                                   | недійсний `_id`                                                           |
+| `blocked by CORS policy`                                        | заблоковано політикою CORS                                                |
+| `net::ERR_CONNECTION_REFUSED`                                   | з'єднання відхилено (сервер не запущений)                                 |
+| `Cannot GET /socket.io/`                                        | не можу обробити GET `/socket.io/` (сокети не під'єднані до сервера)      |
+| `MongooseServerSelectionError: connect ECONNREFUSED`            | Mongoose не знайшов сервер бази: підключення відхилено                    |
+| `Cannot find module './routes'`                                 | не можу знайти модуль `./routes`                                          |
+| `Cannot read properties of undefined (reading 'find')`          | не можу прочитати властивість `find` у `undefined`                        |
+| `[nodemon] restarting due to changes...`                        | nodemon перезапускається через зміни                                      |
+| `Found another Vite dev process for this project`               | знайдено інший процес Vite dev для цього проєкту                          |
+
+---
+
+## Оновлення
+
+| Дата       | Що додано                                                                  |
+| ---------- | -------------------------------------------------------------------------- |
+| 2026-11-29 | Перша версія: словник з файлів `02-socket`, 17 тем, фрази, повідомлення     |
+| 2026-11-29 | Теми 2.18–2.21: `res.json` vs `res.status`, `module.exports`, `index.js` у папці, `git check-ignore`; 9 слів, 3 фрази |
