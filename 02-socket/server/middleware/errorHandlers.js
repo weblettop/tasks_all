@@ -6,7 +6,7 @@ module.exports.mongooseErrorHandler = (err, req, res, next) => {
       status: 422,
       title: e.message,
     }));
-    return res.status(422).send(errors);
+    return res.status(422).send({ errors });
   }
 
   if (err instanceof mongoose.Error.CastError) {

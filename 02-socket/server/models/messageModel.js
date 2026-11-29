@@ -9,7 +9,7 @@ const messageSchema = new Schema(
       minLength: 2,
       maxLength: 30,
     },
-    body: { type: String, required: true, trim: true, maxLength: 300 },
+    body: { type: String, required: true, trim: true, maxLength: 500 },
   },
   { timestamps: true },
 );

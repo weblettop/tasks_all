@@ -61,6 +61,18 @@
 | reload          | /ˌriːˈləʊd/       | перезавантажити                           | форма без `preventDefault`                    |
 | preserve        | /prɪˈzɜːrv/       | зберегти                                  | DevTools → Preserve log                       |
 | get in the way  | /ɡet ɪn ðə weɪ/   | заважати                                  | сервер не заважає комітам                     |
+| diff            | /dɪf/             | різниця між двома версіями файлу          | ` ```diff `, `git diff`                       |
+| added / removed | /ˈædɪd/ /rɪˈmuːvd/ | додано / видалено                        | `+` / `-` у diff                              |
+| unchanged       | /ʌnˈtʃeɪndʒd/     | без змін                                  | рядок без позначки                            |
+| parenthesis     | /pəˈrenθəsɪs/     | кругла дужка `( )`                        | `io.on(...)`                                  |
+| brace           | /breɪs/           | фігурна дужка `{ }`                       | `(socket) => { ... }`                         |
+| argument list   | /ˈɑːɡjumənt lɪst/ | список аргументів                         | `missing ) after argument list`               |
+| refused         | /rɪˈfjuːzd/       | відхилено                                 | `ECONNREFUSED`                                |
+| crashed         | /kræʃt/           | впав (аварійно завершився)                | `[nodemon] app crashed`                       |
+| list            | /lɪst/            | список; показати списком                  | `docker ps -a` — list all containers          |
+| autocomplete    | /ˈɔːtəʊkəmpliːt/  | автодоповнення                            | підказки редактора                            |
+| suggestion      | /səˈdʒestʃən/     | підказка, пропозиція                      | список у VS Code під курсором                 |
+| accept          | /əkˈsept/         | прийняти                                  | Enter / Tab на підказці                       |
 | nested          | /ˈnestɪd/         | вкладений                                 | `router.use("/messages", messageRouter)`      |
 | provide         | /prəˈvaɪd/        | надавати                                  | `does not provide an export named ...`        |
 | named export    | /neɪmd ˈekspɔːrt/ | іменований експорт                        | `export const getMessages`                    |
@@ -743,6 +755,122 @@ Stop it before `git switch`, `merge` or `pull`. These commands change files on d
 
 ---
 
+### 2.33 Reading a diff: `+` and `-`
+
+A diff shows what changed in a file. A line with `+` is added, a line with `-` is removed, and a line without a mark stays the same.
+
+> Diff показує, що змінилося у файлі. Рядок з `+` додано, рядок з `-` видалено, а рядок без позначки лишається без змін.
+
+```diff
+   io.on("connection", (socket) => {
+     console.log("connected:", socket.id);
++    io.emit(ONLINE_COUNT, io.engine.clientsCount);
+```
+
+You don't copy the marks into the file. They only show where to type.
+
+> Самі позначки у файл не копіюють. Вони лише показують, де писати.
+
+`git diff` shows your own changes in the same format.
+
+> `git diff` показує твої власні зміни в такому самому форматі.
+
+---
+
+### 2.34 `SyntaxError: missing ) after argument list`
+
+Every opening bracket needs a closing one. `io.on(` opens a parenthesis, and the callback `{` opens a brace. At the end you need both: `});`.
+
+> Кожна відкрита дужка потребує закритої. `io.on(` відкриває круглу дужку, а callback `{` — фігурну. Наприкінці потрібні обидві: `});`.
+
+```js
+const initSocket = (httpServer) => {   // {  #1
+  io.on("connection", (socket) => {    // (  and  { #2
+    ...
+  });                                  // } #2  and  )
+};                                     // } #1
+```
+
+Format the file with Prettier (`npm run format` or Shift+Alt+F). If the indentation looks wrong after formatting, a bracket is missing.
+
+> Відформатуй файл Prettier (`npm run format` або Shift+Alt+F). Якщо після форматування відступи виглядають неправильно, бракує дужки.
+
+---
+
+### 2.35 `connect ECONNREFUSED 127.0.0.1:27018`
+
+ECONNREFUSED means "connection refused": nothing is listening on this port. Here port 27018 is MongoDB in the `mongo-learn` container, so the container is stopped.
+
+> ECONNREFUSED означає «з'єднання відхилено»: на цьому порту ніхто не слухає. Тут порт 27018 — це MongoDB у контейнері `mongo-learn`, отже контейнер зупинений.
+
+```bash
+docker ps -a --filter name=mongo-learn   # Exited → stopped
+docker start mongo-learn
+```
+
+The port in the error tells you which service is down: 27018 is the database, 5000 is your server.
+
+> Порт у помилці підказує, який сервіс не працює: 27018 — база, 5000 — твій сервер.
+
+---
+
+### 2.36 Where to find the container name
+
+`docker ps -a` lists all containers, also the stopped ones. The name is in the last column, NAMES.
+
+> `docker ps -a` показує всі контейнери, також зупинені. Назва — в останній колонці, NAMES.
+
+```bash
+docker ps -a
+# CONTAINER ID   IMAGE     ...   STATUS                  PORTS   NAMES
+# 3f2a...        mongo:8   ...   Exited (0) 1 hour ago           mongo-learn
+```
+
+Without `-a` you see only running containers, so a stopped one seems to be missing.
+
+> Без `-a` видно лише запущені контейнери, тому зупинений ніби зникає.
+
+---
+
+### 2.37 Autocomplete traps
+
+The editor suggests names while you type. If you press Enter too fast, you get a different name that also exists, so there is no red underline.
+
+> Редактор пропонує назви, поки ти пишеш. Якщо натиснути Enter надто швидко, підставиться інша назва, яка теж існує, тому червоного підкреслення немає.
+
+```js
+socket.emit(DELETE_MESSAGE, id);                  // ✅ what you meant
+ServiceWorkerContainer.emit(DELETE_MESSAGE, id);  // ❌ a browser built-in
+(req, resizeBy, next)                             // ❌ window.resizeBy instead of res
+onChangeCapture={...}                             // ❌ instead of onChange
+```
+
+Always read the line after you accept a suggestion.
+
+> Завжди перечитуй рядок після того, як прийняв підказку.
+
+---
+
+### 2.38 `X is not defined` inside `try`
+
+A `ReferenceError` inside `try` does not crash the server. It goes to `catch`, and here `catch` sends `err.message` to the client. So a typo in the code shows up as an error in the browser.
+
+> `ReferenceError` усередині `try` не кладе сервер. Він потрапляє в `catch`, а тут `catch` надсилає `err.message` клієнту. Тому одруківка в коді з'являється як помилка в браузері.
+
+```js
+try {
+  return socket.emit(DELETE_MESSAGE_ERROR, ...); // ❌ no such constant
+} catch (err) {
+  socket.emit(NEW_MESSAGE_ERROR, { error: err.message }); // → "DELETE_MESSAGE_ERROR is not defined"
+}
+```
+
+`Invalid Date` means `new Date(undefined)`: the item in the list has no `createdAt`, so it is not a real message.
+
+> `Invalid Date` означає `new Date(undefined)`: в елемента списку немає `createdAt`, отже це не справжнє повідомлення.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -800,6 +928,9 @@ Stop it before `git switch`, `merge` or `pull`. These commands change files on d
 | `Found another Vite dev process for this project`               | знайдено інший процес Vite dev для цього проєкту                          |
 | `The requested module '...' does not provide an export named 'X'` | у модулі немає експорту з назвою X (одруківка в імпорті)                |
 | `TypeError: X is not a function`                                | X не функція (одруківка в назві методу)                                   |
+| `SyntaxError: missing ) after argument list`                    | бракує `)` — не закрито виклик функції, напр. `io.on(...`                 |
+| `[nodemon] app crashed - waiting for file changes`              | застосунок упав, nodemon чекає змін у файлах (або `rs`)                   |
+| `Invalid Date`                                                  | недійсна дата: `new Date(undefined)` або з неправильного рядка            |
 | `ReferenceError: X is not defined`                              | змінну X не оголошено (одруківка або забутий `require`)                   |
 | `The current branch X has no upstream branch.`                  | поточна гілка X не має віддаленої гілки (потрібен `push -u`)              |
 | `fatal: a branch named 'X' already exists`                      | гілка з назвою X уже існує                                                |
@@ -823,3 +954,9 @@ Stop it before `git switch`, `merge` or `pull`. These commands change files on d
 | 2026-11-29 | Тема 2.30: 404 через `router.get` замість `router.use`; 1 слово, 1 фраза |
 | 2026-11-29 | Тема 2.31: повідомлення не зберігається, `e.preventDefault()`; 2 слова, 1 фраза, 1 повідомлення |
 | 2026-11-29 | Тема 2.32: чи зупиняти сервер перед комітом; 1 вираз |
+| 2026-11-29 | Тема 2.33: як читати diff (`+` / `-`); 3 слова |
+| 2026-11-29 | Тема 2.34: `missing ) after argument list`, дужки; 3 слова, 1 повідомлення |
+| 2026-11-29 | Тема 2.35: `ECONNREFUSED` — контейнер бази зупинений; 2 слова, 1 повідомлення |
+| 2026-11-29 | Тема 2.36: де побачити назву контейнера (`docker ps -a`) |
+| 2026-11-29 | Тема 2.37: пастки автодоповнення (перевірка `02-socket`, завдання 4); 3 слова |
+| 2026-11-29 | Тема 2.38: `is not defined` усередині `try`, `Invalid Date`; 1 повідомлення |
