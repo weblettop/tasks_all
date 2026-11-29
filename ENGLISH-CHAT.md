@@ -58,6 +58,23 @@
 | unsubscribe     | /ˌʌnsəbˈskraɪb/   | відписатися                               | функція, яку повертає `subscribeToChat`       |
 | broadcast       | /ˈbrɔːdkɑːst/     | транслювати, розсилати всім               | `socket.broadcast.emit`                       |
 | room            | /ruːm/            | кімната                                   | `socket.join("room1")`                        |
+| instance        | /ˈɪnstəns/        | екземпляр                                 | `axios.create(...)` → `apiInstance`           |
+| namespace       | /ˈneɪmspeɪs/      | простір імен                              | `export * as http from './http'`              |
+| persistent      | /pərˈsɪstənt/     | постійний, довготривалий                  | з'єднання Socket.io                           |
+| branch          | /brɑːntʃ/         | гілка                                     | `git switch -c webSocket_io`                  |
+| commit          | /kəˈmɪt/          | коміт, зафіксувати зміни                  | `git commit -m "..."`                         |
+| stage           | /steɪdʒ/          | додати зміни до наступного коміту         | `git add .`                                   |
+| snapshot        | /ˈsnæpʃɒt/        | знімок                                    | коміт = знімок файлів                         |
+| merge           | /mɜːrdʒ/          | злити (гілки)                             | `git merge --no-ff webSocket_io`              |
+| conflict        | /ˈkɒnflɪkt/       | конфлікт                                  | `CONFLICT (content): Merge conflict in ...`   |
+| untracked       | /ʌnˈtrækt/        | не відстежується (git)                    | `??` у `git status`                           |
+| remove          | /rɪˈmuːv/         | видалити                                  | `rm -rf`, `git rm -r`                         |
+| move            | /muːv/            | перемістити (і перейменувати)             | `mv`, `git mv`                                |
+| misspelled      | /ˌmɪsˈspeld/      | написаний з помилкою                      | `maxLangth`, `headersSend`                    |
+| not defined     | /nɒt dɪˈfaɪnd/    | не оголошено                              | `ReferenceError: Socket is not defined`       |
+| image           | /ˈɪmɪdʒ/          | образ (шаблон для контейнера)             | `mongo:8`                                     |
+| container       | /kənˈteɪnər/      | контейнер (запущений образ)               | `mongo-learn`                                 |
+| exited          | /ˈeksɪtɪd/        | завершився, зупинений                     | `docker ps -a` → `Exited (0)`                 |
 | upstream        | /ˈʌpstriːm/       | віддалена гілка, з якою пов'язана локальна | `git push -u origin <branch>`                 |
 | rename          | /ˌriːˈneɪm/       | перейменувати                             | `git branch -m old new`                       |
 | typo            | /ˈtaɪpəʊ/         | одруківка                                 | `"conection"` замість `"connection"`          |
@@ -529,6 +546,116 @@ git branch -m wenSocket_io webSocket_io
 
 ---
 
+### 2.24 Docker without a Dockerfile
+
+You don't need a Dockerfile to run MongoDB. A Dockerfile builds your own image. MongoDB already has a ready image on Docker Hub: `mongo:8`.
+
+> Щоб запустити MongoDB, Dockerfile не потрібен. Dockerfile збирає твій власний образ. Для MongoDB вже є готовий образ на Docker Hub: `mongo:8`.
+
+```bash
+docker run -d --name mongo-learn -p 27018:27017 mongo:8   # once: create and start
+docker start mongo-learn                                  # every next time
+```
+
+The container lives in Docker, not in the project folder. It stays after a reboot, but it is stopped (`Exited`).
+
+> Контейнер живе в Docker, а не в папці проєкту. Він лишається після перезавантаження, але зупинений (`Exited`).
+
+The Node server runs on your computer and connects to `localhost:27018`, the port published by the container.
+
+> Node-сервер працює на твоєму комп'ютері й підключається до `localhost:27018` — порту, який відкрив контейнер.
+
+---
+
+### 2.25 Loud bugs and silent bugs
+
+Some typos crash the app at once: `new Socket(...)` gives `ReferenceError: Socket is not defined`. They are easy to find, because the terminal shows the file and the line.
+
+> Деякі одруківки одразу кладуть застосунок: `new Socket(...)` дає `ReferenceError: Socket is not defined`. Їх легко знайти, бо термінал показує файл і рядок.
+
+Other typos are silent. Mongoose ignores an unknown option like `maxLangth`, so the limit just doesn't work.
+
+> Інші одруківки тихі. Mongoose ігнорує невідому опцію на кшталт `maxLangth`, тому обмеження просто не працює.
+
+```js
+body: { type: String, maxLangth: 500 }  // ❌ no error, no limit
+body: { type: String, maxLength: 500 }  // ✅
+```
+
+Silent bugs are found only by testing: send a value that must fail and check that it really fails.
+
+> Тихі баги знаходять лише тестуванням: надішли значення, яке має не пройти, і перевір, що воно справді не проходить.
+
+---
+
+### 2.26 Delete or rename a folder
+
+If git does not track the folder yet (`??` in `git status`), use plain shell commands. Git has nothing to change.
+
+> Якщо git ще не відстежує папку (`??` у `git status`), використовуй звичайні команди терміналу. Git тут нічого не змінює.
+
+```bash
+rm -rf 02-socket/clkient                 # delete the folder with everything inside
+mv 02-socket/clkient 02-socket/client    # rename (move) the folder
+```
+
+If the folder is already committed, use the git versions, so the change goes into the next commit.
+
+> Якщо папку вже закомітили, використовуй git-версії, щоб зміна потрапила в наступний коміт.
+
+```bash
+git rm -r 02-socket/clkient
+git mv 02-socket/clkient 02-socket/client
+```
+
+`rm -rf` does not ask and does not use the trash. Check the path before you press Enter.
+
+> `rm -rf` не питає і не кладе в кошик. Перевір шлях, перш ніж натиснути Enter.
+
+---
+
+### 2.27 The git workflow in short
+
+I work in a topic branch created from `dev`. I commit small steps and push them. When the topic is finished, I merge it into `dev` with `--no-ff`.
+
+> Я працюю в гілці теми, створеній від `dev`. Комічу маленькими кроками й пушу їх. Коли тема закінчена, зливаю її в `dev` з `--no-ff`.
+
+`git add` stages changes, `git commit` saves a snapshot locally, `git push` sends commits to GitHub.
+
+> `git add` додає зміни до наступного коміту, `git commit` зберігає знімок локально, `git push` надсилає коміти на GitHub.
+
+A merge conflict means both branches changed the same lines. I choose the right version, then `git add` and `git commit`.
+
+> Конфлікт злиття означає, що обидві гілки змінили ті самі рядки. Я вибираю правильну версію, потім `git add` і `git commit`.
+
+---
+
+### 2.28 `http.js`, `ws.js` and `index.js` in `api/`
+
+`http.js` talks to the server over REST with axios. The client asks, the server answers once, and the connection is closed.
+
+> `http.js` спілкується із сервером через REST за допомогою axios. Клієнт питає, сервер один раз відповідає, і з'єднання закривається.
+
+`ws.js` keeps one open connection with Socket.io. The server can send data at any moment, without a request.
+
+> `ws.js` тримає одне відкрите з'єднання через Socket.io. Сервер може надіслати дані будь-коли, без запиту.
+
+`index.js` collects both files into namespaces: `http.getEvents()`, `ws.something()`.
+
+> `index.js` збирає обидва файли в простори імен: `http.getEvents()`, `ws.something()`.
+
+```js
+export * as http from './http';  // all exports of http.js as one object
+import { http } from '../../api';
+await http.getEvents();
+```
+
+REST uses `/api` in the URL. Socket.io connects to the server root on the same port, and its own path is `/socket.io`.
+
+> REST використовує `/api` в адресі. Socket.io підключається до кореня сервера на тому ж порту, а його власний шлях — `/socket.io`.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -550,6 +677,11 @@ git branch -m wenSocket_io webSocket_io
 | Each folder has an `index.js` that re-exports its modules.                                      | У кожній папці є `index.js`, який реекспортує її модулі.                                   |
 | A typo in an event name fails silently, so I log inside the handler first.                      | Помилка в назві події не дає жодної помилки, тому спершу я ставлю лог в обробнику.          |
 | The first push of a new branch needs `-u` to set the upstream.                                  | Перший пуш нової гілки потребує `-u`, щоб задати upstream.                                  |
+| I run MongoDB from the official image, so I don't need my own Dockerfile.                       | Я запускаю MongoDB з офіційного образу, тому власний Dockerfile не потрібен.                |
+| I test the error cases too, because some typos fail silently.                                   | Я тестую й випадки з помилками, бо деякі одруківки не дають жодної помилки.                 |
+| For an untracked folder I use `mv`, for a tracked one `git mv`.                                 | Для невідстежуваної папки я використовую `mv`, для відстежуваної `git mv`.                  |
+| I create a topic branch from `dev` and merge it back when the feature is done.                  | Я створюю гілку теми від `dev` і зливаю назад, коли функціонал готовий.                     |
+| REST is request–response, and WebSocket keeps a persistent two-way connection.                  | REST — це запит–відповідь, а WebSocket тримає постійне двостороннє з'єднання.               |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -576,6 +708,7 @@ git branch -m wenSocket_io webSocket_io
 | `Cannot read properties of undefined (reading 'find')`          | не можу прочитати властивість `find` у `undefined`                        |
 | `[nodemon] restarting due to changes...`                        | nodemon перезапускається через зміни                                      |
 | `Found another Vite dev process for this project`               | знайдено інший процес Vite dev для цього проєкту                          |
+| `ReferenceError: X is not defined`                              | змінну X не оголошено (одруківка або забутий `require`)                   |
 | `The current branch X has no upstream branch.`                  | поточна гілка X не має віддаленої гілки (потрібен `push -u`)              |
 | `fatal: a branch named 'X' already exists`                      | гілка з назвою X уже існує                                                |
 
@@ -589,3 +722,8 @@ git branch -m wenSocket_io webSocket_io
 | 2026-11-29 | Теми 2.18–2.21: `res.json` vs `res.status`, `module.exports`, `index.js` у папці, `git check-ignore`; 9 слів, 3 фрази |
 | 2026-11-29 | Тема 2.22: одруківка `"conection"` у назві події; 3 слова, 1 фраза |
 | 2026-11-29 | Тема 2.23: no upstream, перейменування гілки; 2 слова, 1 фраза, 2 повідомлення |
+| 2026-11-29 | Тема 2.24: Docker без Dockerfile (готовий образ `mongo:8`); 3 слова, 1 фраза |
+| 2026-11-29 | Тема 2.25: гучні й тихі баги (перевірка `02-socket`); 2 слова, 1 фраза, 1 повідомлення |
+| 2026-11-29 | Тема 2.26: видалити чи перейменувати папку (`rm -rf`, `mv`, `git mv`); 3 слова, 1 фраза |
+| 2026-11-29 | Тема 2.27: git workflow коротко (до шпаргалки `GIT-CHEAT.md`); 6 слів, 1 фраза |
+| 2026-11-29 | Тема 2.28: `http.js` vs `ws.js` vs `index.js` в `api/` (events-manager); 3 слова, 1 фраза |
