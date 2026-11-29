@@ -73,6 +73,16 @@
 | autocomplete    | /ˈɔːtəʊkəmpliːt/  | автодоповнення                            | підказки редактора                            |
 | suggestion      | /səˈdʒestʃən/     | підказка, пропозиція                      | список у VS Code під курсором                 |
 | accept          | /əkˈsept/         | прийняти                                  | Enter / Tab на підказці                       |
+| pager           | /ˈpeɪdʒər/        | переглядач довгого виводу (сторінками)    | `less`, `(END)` після `git log`               |
+| quit            | /kwɪt/            | вийти                                     | `q` у pager                                   |
+| copy            | /ˈkɒpi/           | копіювати, копія                          | `cp -r`, `rsync`                              |
+| exclude         | /ɪkˈskluːd/       | виключити, пропустити                     | `--exclude node_modules`                      |
+| contents        | /ˈkɒntents/       | вміст                                     | `02-socket/` — вміст папки                    |
+| restore         | /rɪˈstɔːr/        | відновити                                 | `npm install` відновлює `node_modules`        |
+| extension       | /ɪkˈstenʃn/       | розширення файлу                          | `.yaml`, `.js`, `.conf`                       |
+| by default      | /baɪ dɪˈfɔːlt/    | за замовчуванням                          | `docker build` шукає `Dockerfile`             |
+| service         | /ˈsɜːrvɪs/        | сервіс (контейнер у Compose)              | `services: mongo:`                            |
+| parent folder   | /ˈpeərənt ˈfəʊldər/ | батьківська папка                       | Compose шукає файл і там                      |
 | nested          | /ˈnestɪd/         | вкладений                                 | `router.use("/messages", messageRouter)`      |
 | provide         | /prəˈvaɪd/        | надавати                                  | `does not provide an export named ...`        |
 | named export    | /neɪmd ˈekspɔːrt/ | іменований експорт                        | `export const getMessages`                    |
@@ -871,6 +881,74 @@ try {
 
 ---
 
+### 2.39 `(END)` in the terminal: press `q`
+
+Git opens long output in a pager called `less`. `(END)` means you reached the end of the output. Press `q` to quit.
+
+> Git відкриває довгий вивід у переглядачі `less`. `(END)` означає, що ти дійшов до кінця виводу. Натисни `q`, щоб вийти.
+
+`git --no-pager log` prints everything at once, without the pager.
+
+> `git --no-pager log` виводить усе одразу, без переглядача.
+
+---
+
+### 2.40 Copy a folder without `node_modules`
+
+`rsync` copies files and can skip folders with `--exclude`. `node_modules` is heavy, and `npm install` can always restore it.
+
+> `rsync` копіює файли й уміє пропускати папки через `--exclude`. `node_modules` важка, а `npm install` завжди може її відновити.
+
+```bash
+rsync -a --exclude node_modules --exclude dist --exclude .vite 02-socket/ 03-docker/
+```
+
+The slash at the end of `02-socket/` matters: it copies the contents of the folder, not the folder itself.
+
+> Слеш у кінці `02-socket/` важливий: він копіює вміст папки, а не саму папку.
+
+---
+
+### 2.41 `Dockerfile` has no extension
+
+`Dockerfile` is not a YAML file. It has its own syntax and no extension at all. Only Compose files are YAML: `docker-compose.yaml`.
+
+> `Dockerfile` — не YAML-файл. У нього свій синтаксис і взагалі немає розширення. YAML — лише файли Compose: `docker-compose.yaml`.
+
+```
+server/Dockerfile          ✅  docker build finds it by default
+server/Dockerfile.yaml     ❌  failed to read dockerfile: open Dockerfile: no such file or directory
+docker-compose.yaml        ✅  YAML
+```
+
+`.dockerignore` starts with a dot and also has no extension, like `.gitignore`.
+
+> `.dockerignore` починається з крапки і теж не має розширення, як `.gitignore`.
+
+---
+
+### 2.42 Compose from the start
+
+Even for one container, a Compose file is better than a long `docker run` command. The settings live in a file, so you don't have to remember them, and the file goes into git.
+
+> Навіть для одного контейнера файл Compose кращий за довгу команду `docker run`. Налаштування лежать у файлі, тому їх не треба пам'ятати, і файл потрапляє в git.
+
+```bash
+docker compose up -d     # create, start, or do nothing if it is already running
+docker compose ps        # check the state
+docker compose down      # stop and remove (the named volume stays)
+```
+
+Compose looks for `docker-compose.yaml` in the current folder and then in the parent folders.
+
+> Compose шукає `docker-compose.yaml` у поточній папці, а потім у батьківських.
+
+A service name (`mongo`) is used in Compose commands. A container name (`mongo-learn`) is used in plain `docker` commands.
+
+> Ім'я сервісу (`mongo`) використовують у командах Compose. Ім'я контейнера (`mongo-learn`) — у звичайних командах `docker`.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -900,6 +978,7 @@ try {
 | A named import must match the export name exactly.                                              | Іменований імпорт має точно збігатися з назвою експорту.                                    |
 | I mount nested routers with `use`, not with `get`.                                              | Вкладені роутери я підключаю через `use`, а не через `get`.                                 |
 | I call `preventDefault` in the submit handler, so the page does not reload.                     | Я викликаю `preventDefault` в обробнику submit, щоб сторінка не перезавантажувалась.         |
+| I describe containers in a Compose file instead of long `docker run` commands.                  | Я описую контейнери у файлі Compose замість довгих команд `docker run`.                      |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -930,6 +1009,10 @@ try {
 | `TypeError: X is not a function`                                | X не функція (одруківка в назві методу)                                   |
 | `SyntaxError: missing ) after argument list`                    | бракує `)` — не закрито виклик функції, напр. `io.on(...`                 |
 | `[nodemon] app crashed - waiting for file changes`              | застосунок упав, nodemon чекає змін у файлах (або `rs`)                   |
+| `failed to read dockerfile: open Dockerfile: no such file or directory` | не знайдено `Dockerfile` (неправильна назва або розширення)  |
+| `Conflict. The container name "/X" is already in use`           | контейнер з таким ім'ям уже є (напр. створений через `docker run`)        |
+| `no configuration file provided: not found`                     | Compose не знайшов `docker-compose.yaml` тут і в папках вище              |
+| `(END)`                                                         | кінець виводу в pager `less`; вийти — `q`                                 |
 | `Invalid Date`                                                  | недійсна дата: `new Date(undefined)` або з неправильного рядка            |
 | `ReferenceError: X is not defined`                              | змінну X не оголошено (одруківка або забутий `require`)                   |
 | `The current branch X has no upstream branch.`                  | поточна гілка X не має віддаленої гілки (потрібен `push -u`)              |
@@ -960,3 +1043,7 @@ try {
 | 2026-11-29 | Тема 2.36: де побачити назву контейнера (`docker ps -a`) |
 | 2026-11-29 | Тема 2.37: пастки автодоповнення (перевірка `02-socket`, завдання 4); 3 слова |
 | 2026-11-29 | Тема 2.38: `is not defined` усередині `try`, `Invalid Date`; 1 повідомлення |
+| 2026-11-29 | Тема 2.39: `(END)` — вийти з pager через `q`; 2 слова, 1 повідомлення |
+| 2026-11-29 | Тема 2.40: копія папки без `node_modules` (`rsync --exclude`); 4 слова |
+| 2026-11-29 | Тема 2.41: `Dockerfile` без розширення, YAML лише Compose; 2 слова, 1 повідомлення |
+| 2026-11-29 | Тема 2.42: Compose із самого початку; 2 слова, 1 фраза, 2 повідомлення |
