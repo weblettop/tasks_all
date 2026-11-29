@@ -1,16 +1,16 @@
 const {Router} = require('express')
-const usersController = require('../controllers/users.controller')
+const userController = require('../controllers/userController')
 
-const usersRouter = Router()
+const userRouter = Router()
 
-usersRouter.route('/').get(usersController.getAll).post(usersController.create)
-usersRouter.route('/:id')
-.get(usersController.getById)
-.patch(usersController.update)
-.delete(usersController.remove)
+userRouter.route('/').get(userController.getAll).post(userController.create)
+userRouter.route('/:id')
+.get(userController.getById)
+.patch(userController.update)
+.delete(userController.remove)
 
-usersRouter.route('/:id/posts', usersController.getUserPosts)
+userRouter.route('/:id/posts', userController.getUserPosts)
 
-module.exports = usersRouter
+module.exports = userRouter
 
 

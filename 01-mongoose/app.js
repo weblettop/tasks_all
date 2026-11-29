@@ -1,6 +1,6 @@
 const express = require('express')
 const router = require('./routes')
-const { mongooseErrorHandler, errorHandler} = require('./middleware/errorHandlers.mw')
+const { mongooseErrorHandler, errorHandler} = require('./middleware/errorHandlers')
 
 
 

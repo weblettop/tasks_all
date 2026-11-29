@@ -1,15 +1,15 @@
 const { Router } = require('express');
 
-const productsController = require('../controllers');
-const productsRouter = Router();
+const productController = require('../controllers');
+const productRouter = Router();
 
-productsRouter.route('/');
-get(productsController.getAll).post(productsController.create);
+productRouter.route('/');
+get(productController.getAll).post(productController.create);
 
 productRouter
   .route('/:id')
-  .get(productsController.getById)
-  .patch(productsController.update)
-  .delete(productsController.delete);
+  .get(productController.getById)
+  .patch(productController.update)
+  .delete(productController.delete);
 
-module.exports = productsRouter;
+module.exports = productRouter;

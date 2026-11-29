@@ -1,11 +1,11 @@
 const { Router } = require('express');
-const usersRouter = require('./users.routes');
-const postsRouter = require('./posts.routes');
-const productsRouter = require('./products.routes');
+const userRouter = require('./userRouter');
+const postRouter = require('./postRouter');
+const productRouter = require('./productRouter');
 const router = Router();
 
-router.use('/users', usersRouter);
-router.use('/posts', postsRouter);
-router.use('/products', productsRouter);
+router.use('/users', userRouter);
+router.use('/posts', postRouter);
+router.use('/products', productRouter);
 
 module.exports = router;
