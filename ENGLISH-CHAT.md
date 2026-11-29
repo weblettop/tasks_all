@@ -58,6 +58,9 @@
 | unsubscribe     | /ˌʌnsəbˈskraɪb/   | відписатися                               | функція, яку повертає `subscribeToChat`       |
 | broadcast       | /ˈbrɔːdkɑːst/     | транслювати, розсилати всім               | `socket.broadcast.emit`                       |
 | room            | /ruːm/            | кімната                                   | `socket.join("room1")`                        |
+| typo            | /ˈtaɪpəʊ/         | одруківка                                 | `"conection"` замість `"connection"`          |
+| silently        | /ˈsaɪləntli/      | мовчки, без помилки                       | обробник мовчки не спрацьовує                 |
+| built-in        | /ˌbɪltˈɪn/        | вбудований                                | подія `connection`                            |
 | join            | /dʒɔɪn/           | приєднатися                               | `socket.join(room)`                           |
 | leave           | /liːv/            | вийти, покинути                           | `socket.leave(room)`                          |
 | acknowledgement (ack) | /əkˈnɒlɪdʒmənt/ | підтвердження (отримання)           | `socket.emit(ev, data, (res) => ...)`         |
@@ -477,6 +480,31 @@ Common reasons: `.gitignore` is in the wrong folder, the pattern starts with `/`
 
 ---
 
+### 2.22 A typo in an event name: `"conection"`
+
+Socket.io does not check event names. If you write `"conection"` instead of `"connection"`, the server just waits for an event that never comes.
+
+> Socket.io не перевіряє назви подій. Якщо написати `"conection"` замість `"connection"`, сервер просто чекає подію, яка ніколи не настане.
+
+```js
+io.on("conection", (socket) => { ... }); // ❌ typo, the handler never runs
+io.on("connection", (socket) => { ... }); // ✅
+```
+
+There is no error in the terminal. The client connects, but messages are not saved and nothing comes back.
+
+> У терміналі немає помилки. Клієнт підключається, але повідомлення не зберігаються і нічого не повертається.
+
+How to find it: add `console.log("connected:", socket.id)` inside the handler. If the log does not appear, the problem is in the event name.
+
+> Як знайти: додай `console.log("connected:", socket.id)` всередині обробника. Якщо лог не з'являється, проблема в назві події.
+
+Built-in events (`connection`, `disconnect`, `connect`) are plain strings. Custom events are safer to keep in constants.
+
+> Вбудовані події (`connection`, `disconnect`, `connect`) — звичайні рядки. Власні події безпечніше тримати в константах.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -496,6 +524,7 @@ Common reasons: `.gitignore` is in the wrong folder, the pattern starts with `/`
 | After a successful POST, I return 201 Created.                                                  | Після успішного POST я повертаю 201 Created.                                               |
 | `res.json` sends 200 by default, so I set the status only when it is different.                 | `res.json` за замовчуванням надсилає 200, тому статус я задаю лише коли він інший.         |
 | Each folder has an `index.js` that re-exports its modules.                                      | У кожній папці є `index.js`, який реекспортує її модулі.                                   |
+| A typo in an event name fails silently, so I log inside the handler first.                      | Помилка в назві події не дає жодної помилки, тому спершу я ставлю лог в обробнику.          |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -531,3 +560,4 @@ Common reasons: `.gitignore` is in the wrong folder, the pattern starts with `/`
 | ---------- | -------------------------------------------------------------------------- |
 | 2026-11-29 | Перша версія: словник з файлів `02-socket`, 17 тем, фрази, повідомлення     |
 | 2026-11-29 | Теми 2.18–2.21: `res.json` vs `res.status`, `module.exports`, `index.js` у папці, `git check-ignore`; 9 слів, 3 фрази |
+| 2026-11-29 | Тема 2.22: одруківка `"conection"` у назві події; 3 слова, 1 фраза |
