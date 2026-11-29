@@ -1,6 +1,6 @@
 const { Schema, model } = require("mongoose");
 
-const messageSchema = new Socket(
+const messageSchema = new Schema(
   {
     author: {
       type: String,

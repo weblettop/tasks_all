@@ -1,6 +1,6 @@
 const { Message } = require("../models");
 
-module.exports.getAll = async (req, resizeBy, next) => {
+module.exports.getAll = async (req, res, next) => {
   const limit = Number(req.query.limit) || 50;
   try {
     const messages = await Message.find().sort({ createdAt: -1 }).limit(limit);

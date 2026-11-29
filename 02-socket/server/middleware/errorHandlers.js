@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 module.exports.mongooseErrorHandler = (err, req, res, next) => {
   if (err instanceof mongoose.Error.ValidationError) {
-    const error = Object.values(err.errors).map((e) => ({
+    const errors = Object.values(err.errors).map((e) => ({
       status: 422,
       title: e.message,
     }));
@@ -12,7 +12,7 @@ module.exports.mongooseErrorHandler = (err, req, res, next) => {
   if (err instanceof mongoose.Error.CastError) {
     return res
       .status(400)
-      .send({ errors: [{ status: 400, title: `Invalid:${err.path}` }] });
+      .send({ errors: [{ status: 400, title: `Invalid: ${err.path}` }] });
   }
 
   if (err.code === 11000) {
@@ -25,10 +25,10 @@ module.exports.mongooseErrorHandler = (err, req, res, next) => {
 };
 
 module.exports.errorHandler = (err, req, res, next) => {
-  if (res.headersSend) {
+  if (res.headersSent) {
     return;
   }
-  const satus = err.status || 500;
+  const status = err.status || 500;
   res
     .status(status)
     .send({ errors: [{ status, title: err.message || "Server Error" }] });
