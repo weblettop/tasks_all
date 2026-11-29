@@ -1,0 +1,34 @@
+.chat {
+  min-width: 600px;
+  margin: 0 auto;
+  text-align: left;
+}
+.title {
+  margin-bottom: 12px;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+  height: 60vh;
+  overflow-y: auto;
+  border: 5px solid #ebdddd;
+}
+.messages li {
+  padding: 6px 10px;
+}
+
+.error {
+  color: tomato;
+}
+.form {
+  display: flex;
+  display: 8px;
+}
+.input:last-of-type {
+  flex: 1;
+}
+.input,
+.button {
+  padding: 6px 10px;
+}
