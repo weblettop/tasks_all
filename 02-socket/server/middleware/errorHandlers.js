@@ -12,7 +12,7 @@ module.exports.mongooseErrorHandler = (err, req, res, next) => {
   if (err instanceof mongoose.Error.CastError) {
     return res
       .status(400)
-      .send({ errors: [{ status: 400, title: `Invalid: ${err.path}` }] });
+      .send({ errors: [{ status: 400, title: `Invalid ${err.path}` }] });
   }
 
   if (err.code === 11000) {

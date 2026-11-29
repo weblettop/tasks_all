@@ -58,6 +58,13 @@
 | unsubscribe     | /ˌʌnsəbˈskraɪb/   | відписатися                               | функція, яку повертає `subscribeToChat`       |
 | broadcast       | /ˈbrɔːdkɑːst/     | транслювати, розсилати всім               | `socket.broadcast.emit`                       |
 | room            | /ruːm/            | кімната                                   | `socket.join("room1")`                        |
+| reload          | /ˌriːˈləʊd/       | перезавантажити                           | форма без `preventDefault`                    |
+| preserve        | /prɪˈzɜːrv/       | зберегти                                  | DevTools → Preserve log                       |
+| get in the way  | /ɡet ɪn ðə weɪ/   | заважати                                  | сервер не заважає комітам                     |
+| nested          | /ˈnestɪd/         | вкладений                                 | `router.use("/messages", messageRouter)`      |
+| provide         | /prəˈvaɪd/        | надавати                                  | `does not provide an export named ...`        |
+| named export    | /neɪmd ˈekspɔːrt/ | іменований експорт                        | `export const getMessages`                    |
+| destructure     | /dɪˈstrʌktʃər/    | деструктуризувати, «розпакувати»          | `const [messages, setMessages] = useState([])` |
 | instance        | /ˈɪnstəns/        | екземпляр                                 | `axios.create(...)` → `apiInstance`           |
 | namespace       | /ˈneɪmspeɪs/      | простір імен                              | `export * as http from './http'`              |
 | persistent      | /pərˈsɪstənt/     | постійний, довготривалий                  | з'єднання Socket.io                           |
@@ -656,6 +663,86 @@ REST uses `/api` in the URL. Socket.io connects to the server root on the same p
 
 ---
 
+### 2.29 "does not provide an export named ..."
+
+The browser says the file has no export with this name. The name in `import { ... }` must match the name after `export const` exactly, letter by letter.
+
+> Браузер каже, що у файлі немає експорту з такою назвою. Назва в `import { ... }` має точно, літера в літеру, збігатися з назвою після `export const`.
+
+```js
+export const getMessages = ...            // api/messages.js
+import { getMessage } from "./api/messages";  // ❌ no "s"
+import { getMessages } from "./api/messages"; // ✅
+```
+
+`useState` returns an array, so you destructure it with square brackets. Curly braces take properties by name, and an array has no `messages` property.
+
+> `useState` повертає масив, тому деструктуризують його квадратними дужками. Фігурні дужки беруть властивості за назвою, а в масиву немає властивості `messages`.
+
+```js
+const { messages, setMessages } = useState([]); // ❌ both undefined
+const [messages, setMessages] = useState([]);   // ✅
+```
+
+---
+
+### 2.30 404 because of `router.get` instead of `router.use`
+
+A nested router is mounted with `use`. `use` cuts the matched part of the path, so the inner router sees `/`.
+
+> Вкладений роутер підключають через `use`. `use` відрізає частину шляху, яка збіглася, тому внутрішній роутер бачить `/`.
+
+```js
+router.get("/messages", messageRouter); // ❌ inner router sees "/messages" → 404
+router.use("/messages", messageRouter); // ✅ inner router sees "/"
+```
+
+`get` is for a handler of one route. `use` is for middleware and routers.
+
+> `get` — для обробника одного маршруту. `use` — для middleware і роутерів.
+
+If `GET /` works but `GET /api/messages` returns 404, the server is fine, and the problem is in the routes.
+
+> Якщо `GET /` працює, а `GET /api/messages` повертає 404, сервер у порядку, а проблема в маршрутах.
+
+---
+
+### 2.31 The message is not saved: `e.preventDefault()`
+
+By default, a form submit reloads the page. `e.preventDefault()` stops the reload, so React can send the data itself.
+
+> За замовчуванням відправка форми перезавантажує сторінку. `e.preventDefault()` зупиняє перезавантаження, щоб React сам відправив дані.
+
+```js
+const handleSend = (e) => {
+  e.defaultDefault();   // ❌ TypeError: e.defaultDefault is not a function
+  e.preventDefault();   // ✅
+  ...
+};
+```
+
+If the first line throws, the code after it never runs: `emit` is not called, and the page reloads. The error flashes in the console and disappears.
+
+> Якщо перший рядок кидає помилку, код після нього не виконується: `emit` не викликається, а сторінка перезавантажується. Помилка блимає в консолі й зникає.
+
+Tip: turn on "Preserve log" in DevTools, so the console is not cleared after a reload.
+
+> Порада: увімкни "Preserve log" у DevTools, щоб консоль не очищалась після перезавантаження.
+
+---
+
+### 2.32 Do I stop the server before a commit?
+
+No. `git add`, `git commit` and `git push` only read files, so a running server does not get in the way.
+
+> Ні. `git add`, `git commit` і `git push` лише читають файли, тому запущений сервер не заважає.
+
+Stop it before `git switch`, `merge` or `pull`. These commands change files on disk, and nodemon or Vite may restart in the middle and crash.
+
+> Зупини його перед `git switch`, `merge` або `pull`. Ці команди змінюють файли на диску, і nodemon чи Vite можуть перезапуститись посередині й упасти.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -682,6 +769,9 @@ REST uses `/api` in the URL. Socket.io connects to the server root on the same p
 | For an untracked folder I use `mv`, for a tracked one `git mv`.                                 | Для невідстежуваної папки я використовую `mv`, для відстежуваної `git mv`.                  |
 | I create a topic branch from `dev` and merge it back when the feature is done.                  | Я створюю гілку теми від `dev` і зливаю назад, коли функціонал готовий.                     |
 | REST is request–response, and WebSocket keeps a persistent two-way connection.                  | REST — це запит–відповідь, а WebSocket тримає постійне двостороннє з'єднання.               |
+| A named import must match the export name exactly.                                              | Іменований імпорт має точно збігатися з назвою експорту.                                    |
+| I mount nested routers with `use`, not with `get`.                                              | Вкладені роутери я підключаю через `use`, а не через `get`.                                 |
+| I call `preventDefault` in the submit handler, so the page does not reload.                     | Я викликаю `preventDefault` в обробнику submit, щоб сторінка не перезавантажувалась.         |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -708,6 +798,8 @@ REST uses `/api` in the URL. Socket.io connects to the server root on the same p
 | `Cannot read properties of undefined (reading 'find')`          | не можу прочитати властивість `find` у `undefined`                        |
 | `[nodemon] restarting due to changes...`                        | nodemon перезапускається через зміни                                      |
 | `Found another Vite dev process for this project`               | знайдено інший процес Vite dev для цього проєкту                          |
+| `The requested module '...' does not provide an export named 'X'` | у модулі немає експорту з назвою X (одруківка в імпорті)                |
+| `TypeError: X is not a function`                                | X не функція (одруківка в назві методу)                                   |
 | `ReferenceError: X is not defined`                              | змінну X не оголошено (одруківка або забутий `require`)                   |
 | `The current branch X has no upstream branch.`                  | поточна гілка X не має віддаленої гілки (потрібен `push -u`)              |
 | `fatal: a branch named 'X' already exists`                      | гілка з назвою X уже існує                                                |
@@ -727,3 +819,7 @@ REST uses `/api` in the URL. Socket.io connects to the server root on the same p
 | 2026-11-29 | Тема 2.26: видалити чи перейменувати папку (`rm -rf`, `mv`, `git mv`); 3 слова, 1 фраза |
 | 2026-11-29 | Тема 2.27: git workflow коротко (до шпаргалки `GIT-CHEAT.md`); 6 слів, 1 фраза |
 | 2026-11-29 | Тема 2.28: `http.js` vs `ws.js` vs `index.js` в `api/` (events-manager); 3 слова, 1 фраза |
+| 2026-11-29 | Тема 2.29: `does not provide an export named`, `useState` з `[ ]`; 3 слова, 1 фраза, 1 повідомлення |
+| 2026-11-29 | Тема 2.30: 404 через `router.get` замість `router.use`; 1 слово, 1 фраза |
+| 2026-11-29 | Тема 2.31: повідомлення не зберігається, `e.preventDefault()`; 2 слова, 1 фраза, 1 повідомлення |
+| 2026-11-29 | Тема 2.32: чи зупиняти сервер перед комітом; 1 вираз |

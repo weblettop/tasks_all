@@ -3,6 +3,6 @@ const { Router } = require("express");
 const messageRouter = require("./messageRouter.js");
 const router = Router();
 
-router.get("/messages", messageRouter);
+router.use("/messages", messageRouter);
 
 module.exports = router;
