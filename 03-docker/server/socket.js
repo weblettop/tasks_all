@@ -14,7 +14,8 @@ const {
 
 const initSocket = (httpServer) => {
   const io = new Server(httpServer, {
-    cors: { origin: "http://localhost:5173" },
+    // cors: { origin: "http://localhost:5173" },
+    cors: { origin: process.env.CLIENT_URL ?? "http://localhost:5173" },
   });
 
   io.on("connection", (socket) => {
