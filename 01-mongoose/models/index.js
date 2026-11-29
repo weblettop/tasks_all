@@ -1,5 +1,5 @@
-const User = require('./user.model');
-const Post = require('./post.model');
-const Product = require('./product.model');
-const Order = require('./order.model');
+const User = require('./userModel');
+const Post = require('./postModel');
+const Product = require('./productModel');
+const Order = require('./orderModel');
 module.exports = { User, Post, Product };

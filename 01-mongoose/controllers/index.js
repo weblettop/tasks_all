@@ -1,5 +1,5 @@
-const usersController = require('./users.controller');
-const postsController = require('./posts.controller');
-const productsController = require('./products.controller');
+const userController = require('./userController');
+const postController = require('./postController');
+const productController = require('./productController');
 
-module.exports = { usersController, postsController, productsController };
+module.exports = { userController, postController, productController };
