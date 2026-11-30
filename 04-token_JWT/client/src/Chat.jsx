@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { getMessages } from "./api/messages";
+import { getErrorMessage } from "./api/http";
 import * as ws from "./api/ws";
 import styles from "./Chat.module.css";
 
-const Chat = () => {
+const Chat = ({ user }) => {
   const [messages, setMessages] = useState([]);
-  const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState(null);
   const [online, setOnline] = useState(0);
@@ -14,7 +14,7 @@ const Chat = () => {
   useEffect(() => {
     getMessages()
       .then(setMessages)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(getErrorMessage(err)));
   }, []);
 
   useEffect(() => {
@@ -27,10 +27,11 @@ const Chat = () => {
   }, []);
   useEffect(() => ws.subscribeToOnline(setOnline), []);
 
+  // автора сервер бере з токена — шлемо лише текст
   const handleSend = (e) => {
     e.preventDefault();
-    if (!author.trim() || !body.trim()) return;
-    ws.createMessage({ author, body });
+    if (!body.trim()) return;
+    ws.createMessage({ body });
     setBody("");
     setError(null);
   };
@@ -48,6 +49,9 @@ const Chat = () => {
     };
   }, []);
 
+  // кнопка видалення — лише для своїх повідомлень або для admin (сервер перевіряє теж)
+  const canDelete = (m) => m.userId === user._id || user.role === "admin";
+
   return (
     <>
       <section className={styles.chat}>
@@ -60,7 +64,9 @@ const Chat = () => {
             <li key={m._id}>
               {new Date(m.createdAt).toLocaleTimeString()} <b>{m.author} </b>:{" "}
               {m.body}
-              <button onClick={() => ws.deleteMessage(m._id)}>X</button>
+              {canDelete(m) && (
+                <button onClick={() => ws.deleteMessage(m._id)}>X</button>
+              )}
             </li>
           ))}
         </ul>
@@ -72,17 +78,11 @@ const Chat = () => {
         <form className={styles.form} onSubmit={handleSend}>
           <input
             className={styles.input}
-            placeholder="Author"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-          />
-          <input
-            className={styles.input}
-            placeholder="Body"
+            placeholder="Message"
             value={body}
             onChange={(e) => {
               setBody(e.target.value);
-              ws.sendTyping(author);
+              ws.sendTyping();
             }}
           />
 

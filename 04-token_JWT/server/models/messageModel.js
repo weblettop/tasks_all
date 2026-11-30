@@ -9,6 +9,7 @@ const messageSchema = new Schema(
       minLength: 2,
       maxLength: 30,
     },
+    userId: { type: Schema.Types.ObjectId, ref: "User" },
     body: { type: String, required: true, trim: true, maxLength: 500 },
   },
   { timestamps: true },

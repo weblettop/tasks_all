@@ -1,4 +1,7 @@
 const CONSTANTS = {
+  SERVER_URL: "http://localhost:5000",
+  API_URL: "http://localhost:5000/api",
+  ACCESS_TOKEN: "accessToken",
   SOCKET_EVENTS: {
     NEW_MESSAGE: "NEW_MESSAGE",
     NEW_MESSAGE_SUCCESS: "NEW_MESSAGE_SUCCESS",

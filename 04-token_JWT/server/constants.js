@@ -8,6 +8,13 @@ const CONSTANTS = {
     DELETE_MESSAGE: "DELETE_MESSAGE",
     DELETE_MESSAGE_SUCCESS: "DELETE_MESSAGE_SUCCESS",
   },
+  JWT_SECRET: process.env.JWT_SECRET ?? "dev-secret-change-me",
+  ACCESS_TOKEN_TIME: "1h",
+  SALT_ROUNDS: 10,
+  ROLES: {
+    USER: "user",
+    ADMIN: "admin",
+  },
 };
 
 module.exports = CONSTANTS;

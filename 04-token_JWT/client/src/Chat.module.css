@@ -32,3 +32,18 @@
 .button {
   padding: 6px 10px;
 }
+
+.authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+}
+.link {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #646cff;
+  cursor: pointer;
+}

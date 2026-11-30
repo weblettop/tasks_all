@@ -1,7 +1,6 @@
-import axios from "axios";
+import http from "./http";
 
-const api = axios.create({ baseURL: "http://localhost:5000/api" });
 export const getMessages = async (limit = 20) => {
-  const res = await api.get(`/messages?limit=${limit}`);
+  const res = await http.get(`/messages?limit=${limit}`);
   return res.data;
 };

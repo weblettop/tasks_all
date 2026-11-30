@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:5000/api
+@email = {{register.response.body.user.email}}
+@token = {{login.response.body.token}}
+
+# Виконувати по черзі зверху вниз (REST Client: Send Request над кожним ###).
+
+### 201 {} -- реєстрація (ВИКОНАТИ ПЕРШИМ). Відповідь: { user, token }
+
+# @name register
+POST {{baseUrl}}/auth/registration
+Content-Type: application/json
+
+{
+  "name": "Ann",
+  "email": "ANN{{$timestamp}}@mail.com",
+  "password": "secret1"
+}
+
+### 409 {} -- дубль email
+
+POST {{baseUrl}}/auth/registration
+Content-Type: application/json
+
+{
+  "name": "Ann2",
+  "email": "{{email}}",
+  "password": "secret1"
+}
+
+### 422 {} -- пароль коротший за 6 символів
+
+POST {{baseUrl}}/auth/registration
+Content-Type: application/json
+
+{
+  "name": "Bob",
+  "email": "bob{{$timestamp}}@mail.com",
+  "password": "123"
+}
+
+### 200 {} -- логін. Відповідь: { user, token }
+
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "secret1"
+}
+
+### 401 {} -- невірний пароль
+
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "wrong-password"
+}
+
+### 200 {} -- хто я (Authorization: <token>)
+
+GET {{baseUrl}}/auth/me
+Authorization: {{token}}
+
+### 401 {} -- без токена
+
+GET {{baseUrl}}/auth/me
+
+### 401 {} -- зіпсований токен
+
+GET {{baseUrl}}/auth/me
+Authorization: {{token}}x
+
+### 200 [] -- повідомлення з токеном
+
+GET {{baseUrl}}/messages?limit=10
+Authorization: {{token}}
+
+### 401 {} -- повідомлення без токена
+
+GET {{baseUrl}}/messages

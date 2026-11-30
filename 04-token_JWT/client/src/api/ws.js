@@ -1,7 +1,9 @@
 import { io } from "socket.io-client";
 import CONSTANTS from "../constants";
+import { getAccessToken } from "./http";
 
 const {
+  SERVER_URL,
   SOCKET_EVENTS: {
     NEW_MESSAGE,
     NEW_MESSAGE_SUCCESS,
@@ -13,7 +15,16 @@ const {
   },
 } = CONSTANTS;
 
-const socket = io("http://localhost:5000");
+// токен читається при кожному підключенні; підключаємось лише після логіну
+const socket = io(SERVER_URL, {
+  autoConnect: false,
+  auth: (cb) => cb({ token: getAccessToken() }),
+});
+
+socket.on("connect_error", (err) => console.log("connect_error:", err.message));
+
+export const connect = () => socket.connect();
+export const disconnect = () => socket.disconnect();
 
 export const createMessage = (payload) => socket.emit(NEW_MESSAGE, payload);
 
@@ -34,7 +45,8 @@ export const subscribeToOnline = (onCount) => {
   return () => socket.off(ONLINE_COUNT, onCount);
 };
 
-export const sendTyping = (author) => socket.emit(TYPING, author);
+// ім'я того, хто друкує, сервер бере з токена
+export const sendTyping = () => socket.emit(TYPING);
 
 export const subscribeToTyping = (onTyping) => {
   socket.on(TYPING, onTyping);
