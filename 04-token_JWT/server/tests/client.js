@@ -1,4 +1,4 @@
-// Запуск: TOKEN=<accessToken з /api/auth/login> node tests/client.js
+// Запуск: TOKEN=<token з /api/auth/login> node tests/client.js
 const { io } = require("socket.io-client");
 const {
   SOCKET_EVENTS: { NEW_MESSAGE, NEW_MESSAGE_SUCCESS, NEW_MESSAGE_ERROR },
