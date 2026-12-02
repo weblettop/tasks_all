@@ -27,6 +27,8 @@ cd /media/data419/2025/0/000finally/files_finally/tasks_all
 15. [Помилки першого налаштування](#15-помилки-першого-налаштування)
 16. [Команди для перевірки](#16-команди-для-перевірки)
 17. [Чи зупиняти сервер перед комітом](#17-чи-зупиняти-сервер-перед-комітом)
+18. [Початок роботи: перевірити → оновити → гілка](#18-початок-роботи-перевірити--оновити--гілка)
+19. [Нова гілка `dev_game` і гілки від неї](#19-нова-гілка-dev_game-і-гілки-від-неї)
 
 ---
 
@@ -406,9 +408,193 @@ git push
 
 ---
 
+## 18. Початок роботи: перевірити → оновити → гілка
+
+Порядок щоразу, коли сідаєш працювати.
+
+### 1) Чи це git-репозиторій і чи все в порядку
+
+```bash
+cd /media/data419/2025/0/000finally/files_finally/tasks_all
+git rev-parse --is-inside-work-tree   # → true (інакше: not a git repository — не та папка)
+git remote -v                         # → origin  https://github.com/.../tasks_all.git
+git status                            # гілка + незакомічені зміни
+```
+
+| Що бачиш                                         | Що означає                                   |
+| ------------------------------------------------ | -------------------------------------------- |
+| `fatal: not a git repository`                    | ти не в `tasks_all` (або вище за неї): `cd`  |
+| `nothing to commit, working tree clean`          | чисто, можна перемикатись                    |
+| `Changes not staged` / `Untracked files`         | є незбережене: див. крок 3 перед `switch`    |
+
+### 2) Втягнути / оновити з GitHub (коли треба)
+
+```bash
+git fetch                    # дізнатись, що нового на GitHub; файли НЕ змінюються
+git status -sb               # → ## dev...origin/dev [behind 2] — на GitHub 2 нові коміти
+git pull                     # забрати їх у поточну гілку
+```
+
+Оновити головні гілки (`main`, `dev`):
+
+```bash
+git switch dev && git pull
+git switch main && git pull
+```
+
+Оновити `dev`, **не** перемикаючись на неї (лише якщо ти зараз не на `dev`):
+
+```bash
+git fetch origin dev:dev
+```
+
+| Коли робити `pull`                           | Навіщо                                                       |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| перед створенням нової гілки                 | нова гілка має початись від свіжої версії                    |
+| перед `merge` теми в `dev`                   | зливати в актуальну `dev`, без сюрпризів                     |
+| `git status -sb` показує `[behind N]`        | на GitHub є коміти, яких немає на ПК (інший ПК, GitHub-сайт) |
+| працюєш сам з одного ПК                      | майже ніколи не потрібно, але не шкодить                     |
+
+`[ahead N]` — навпаки: у тебе N комітів, яких немає на GitHub → `git push`.
+
+### 3) Де я: `git branch`
+
+```bash
+git branch                   # локальні гілки, * — поточна
+git branch --show-current    # лише назва поточної
+git branch -vv               # + останній коміт і зв'язок [origin/...]
+git branch -a                # + гілки на GitHub (remotes/origin/...)
+```
+
+```
+  dev          9840a3a [origin/dev] Merge topic Socket.io into dev
+* 04-token_JWT 9d76dca [origin/04-token_JWT] Auth: users, JWT ...   ← я тут
+```
+
+Назва гілки також видна внизу ліворуч у VS Code і в `git status` (перший рядок).
+
+### 4) Працювати тут, перейти чи створити
+
+```
+        Я на потрібній гілці?
+         │
+   так ──┤── ні
+   │         │
+ працюю      Гілка вже існує?
+ (add,        │
+ commit,  так ┤── ні
+ push)    │        │
+       git switch  git switch -c <нова>   (від ПОТОЧНОЇ гілки)
+       <назва>
+```
+
+**Так — працюю тут:**
+
+```bash
+git status
+git add .
+git commit -m "..."
+git push                     # перший push нової гілки: git push -u origin <назва>
+```
+
+**Перейти на існуючу:**
+
+```bash
+git status                   # спершу чисто? якщо ні — нижче
+git switch dev
+```
+
+**Створити нову і перейти:**
+
+```bash
+git switch dev && git pull   # стати на гілку, ВІД якої створюємо, і оновити її
+git switch -c game_board     # створити від поточної і перейти
+```
+
+або одним рядком, не перемикаючись спершу: `git switch -c game_board dev` (від `dev`, хоч би де ти був).
+
+**Перед `switch` є незакомічені зміни:**
+
+| Варіант                    | Команди                                    | Коли                                       |
+| -------------------------- | ------------------------------------------ | ------------------------------------------ |
+| закомітити                 | `git add .` → `git commit -m "WIP: ..."`   | зміни належать цій гілці                   |
+| сховати на час (`stash`)   | `git stash` → `switch` → … → повернувшись: `git stash pop` | хочеш на хвилину глянути іншу гілку |
+| забрати з собою            | просто `git switch -c <нова>`               | почав роботу не в тій гілці (блок 6)       |
+
+Якщо зміни конфліктують з іншою гілкою, `switch` відмовить: `Your local changes ... would be overwritten by checkout`. Тоді commit або stash.
+
+Гілка є лише на GitHub (з іншого ПК): `git fetch` → `git switch <назва>` — git сам створить локальну і зв'яже з `origin/<назва>`.
+
+---
+
+## 19. Нова гілка `dev_game` і гілки від неї
+
+`dev_game` — окрема «чистова» гілка для гри, як `dev` для тем курсу. Кожна частина гри — своя гілка **від `dev_game`**, після готовності зливається назад у `dev_game`.
+
+```
+main        ● init repository
+             \
+dev_game      ●──────────────●──────────────●        ← лише готові частини гри
+               \            /  \            /
+game_board      ●──●──●──●─/    \          /
+game_score                       ●──●──●─/
+```
+
+**Створити `dev_game`** (один раз):
+
+```bash
+cd /media/data419/2025/0/000finally/files_finally/tasks_all
+git status                         # чисто (або commit / stash, блок 18)
+git switch main && git pull        # від чистої main: у грі не буде папок курсу
+git switch -c dev_game
+git push -u origin dev_game        # одразу на GitHub: від неї підуть інші гілки
+```
+
+Якщо гра має містити все з курсу (`01-mongoose`, `02-socket`…) — від `dev`: `git switch dev && git pull`, далі так само.
+
+**Кожна нова частина гри:**
+
+```bash
+git switch dev_game && git pull    # свіжа dev_game
+git switch -c game_board           # нова гілка від dev_game
+# ... код ...
+git add .
+git commit -m "Game: add board"
+git push -u origin game_board      # перший push
+```
+
+**Готово → злити в `dev_game`:**
+
+```bash
+git switch dev_game && git pull
+git merge --no-ff game_board -m "Merge game_board into dev_game"
+git push
+git branch --merged dev_game       # → game_board (злито)
+```
+
+Далі — наступна частина з того самого місця: `git switch dev_game && git pull` → `git switch -c game_score`.
+
+**Назви гілок**
+
+| Назва                  | Чи можна поруч з `dev_game`                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `game_board`, `game-score` | так                                                                                     |
+| `game/board`           | так (папка `game/` в іменах гілок — для групування)                                         |
+| `dev_game/board`       | **ні**: `fatal: cannot lock ref 'refs/heads/dev_game/board': 'refs/heads/dev_game' exists; cannot create 'refs/heads/dev_game/board'`. Гілка не може бути одночасно «файлом» `dev_game` і «папкою» `dev_game/` |
+
+Перевірка, звідки гілка і що в ній нового відносно `dev_game`:
+
+```bash
+git log --oneline dev_game..game_board     # коміти, яких ще немає в dev_game
+git log --oneline --graph dev_game game_board
+```
+
+---
+
 ## Оновлення
 
 | Дата       | Що додано                                                    |
 | ---------- | ------------------------------------------------------------ |
 | 2026-11-29 | Перша версія: 16 блоків із чату і розділів 0, 1.5, 2.0       |
 | 2026-11-29 | Блок 17: чи зупиняти сервер перед комітом                    |
+| 2026-12-02 | Блоки 18–19: початок роботи (перевірити, оновити, гілка), `dev_game` і гілки від неї |

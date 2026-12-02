@@ -73,6 +73,18 @@
 | autocomplete    | /ˈɔːtəʊkəmpliːt/  | автодоповнення                            | підказки редактора                            |
 | suggestion      | /səˈdʒestʃən/     | підказка, пропозиція                      | список у VS Code під курсором                 |
 | accept          | /əkˈsept/         | прийняти                                  | Enter / Tab на підказці                       |
+| role            | /rəʊl/            | роль                                      | `role: "admin"`                               |
+| visitor         | /ˈvɪzɪtər/        | відвідувач                                | `ROLES.VISITOR`                               |
+| allowed         | /əˈlaʊd/          | дозволений                                | `enum` — дозволені значення                   |
+| enum (enumeration) | /ˈiːnʌm/       | перелік дозволених значень                | `enum: ["admin", "visitor"]`                  |
+| login           | /ˈlɒɡɪn/          | вхід (у систему)                          | `POST /api/auth/login` (далі)                 |
+| fetch           | /fetʃ/            | забрати, завантажити (без змін у файлах)  | `git fetch`                                   |
+| behind / ahead  | /bɪˈhaɪnd/ /əˈhed/ | позаду / попереду                        | `[behind 2]`, `[ahead 1]`                     |
+| switch          | /swɪtʃ/           | перемкнути                                | `git switch dev`                              |
+| stash           | /stæʃ/            | сховати (на час)                          | `git stash`, `git stash pop`                  |
+| overwrite       | /ˌəʊvərˈraɪt/     | перезаписати                              | `would be overwritten by checkout`            |
+| abort           | /əˈbɔːrt/         | перервати, скасувати                      | `Aborting`                                    |
+| shift           | /ʃɪft/            | зсуватися                                 | номери `stash@{N}` після `pop`                |
 | nested          | /ˈnestɪd/         | вкладений                                 | `router.use("/messages", messageRouter)`      |
 | provide         | /prəˈvaɪd/        | надавати                                  | `does not provide an export named ...`        |
 | named export    | /neɪmd ˈekspɔːrt/ | іменований експорт                        | `export const getMessages`                    |
@@ -871,6 +883,75 @@ try {
 
 ---
 
+### 2.43 Users with roles: `admin` and `visitor`
+
+A role says what a user is allowed to do. The model allows only two values with `enum`, and a new user gets `visitor` by default.
+
+> Роль визначає, що користувачу дозволено робити. Модель дозволяє лише два значення через `enum`, а новий користувач за замовчуванням отримує `visitor`.
+
+```js
+role: {
+  type: String,
+  enum: Object.values(ROLES),   // ["admin", "visitor"]
+  default: ROLES.VISITOR,
+},
+```
+
+`findByIdAndUpdate` skips validation unless you pass `runValidators: true`. Without it, `role: "boss"` would be saved.
+
+> `findByIdAndUpdate` пропускає валідацію, якщо не передати `runValidators: true`. Без цього збережеться `role: "boss"`.
+
+Right now the roles are only data. Later, after login, a middleware will check the role and allow admin-only actions.
+
+> Зараз ролі — лише дані. Пізніше, після входу, middleware перевірятиме роль і дозволятиме дії лише для адміна.
+
+---
+
+### 2.44 Start of work: check, update, branch
+
+First check where you are: `git status` and `git branch`. Then update with `git pull` if GitHub has new commits. Then work on the current branch, switch to another one, or create a new one.
+
+> Спершу перевір, де ти: `git status` і `git branch`. Потім онови через `git pull`, якщо на GitHub є нові коміти. Далі працюй у поточній гілці, перейди на іншу або створи нову.
+
+```bash
+git fetch && git status -sb    # [behind 2] → git pull
+git switch dev_game            # switch to an existing branch
+git switch -c game_board       # create a new branch from the current one and switch to it
+```
+
+`git fetch` only downloads information. `git pull` also changes your files.
+
+> `git fetch` лише завантажує інформацію. `git pull` ще й змінює твої файли.
+
+A branch named `dev_game/board` cannot exist next to `dev_game`. Use `game_board` instead.
+
+> Гілка з назвою `dev_game/board` не може існувати поруч із `dev_game`. Використай `game_board`.
+
+---
+
+### 2.45 "Your local changes would be overwritten by checkout"
+
+Git refuses to switch branches because your uncommitted changes would be lost. Commit them or stash them first.
+
+> Git відмовляється перемикати гілки, бо твої незакомічені зміни загубилися б. Спершу закоміть їх або сховай у stash.
+
+You can stash one folder at a time, and then restore each folder in its own branch:
+
+> Можна сховати по одній папці, а потім відновити кожну папку у своїй гілці:
+
+```bash
+git stash push -u -m "01" -- 01-mongoose   # -u: untracked files too
+git stash list                             # stash@{0}: On 04-token_JWT: 01
+git switch mongoDB
+git stash pop stash@{0}                    # the changes come back here
+```
+
+The numbers in `stash@{N}` shift after every `pop`, so check `git stash list` each time.
+
+> Номери в `stash@{N}` зсуваються після кожного `pop`, тому щоразу дивись `git stash list`.
+
+---
+
 ## Частина 3. Фрази для співбесіди
 
 | English                                                                                         | Українською                                                                                |
@@ -900,6 +981,9 @@ try {
 | A named import must match the export name exactly.                                              | Іменований імпорт має точно збігатися з назвою експорту.                                    |
 | I mount nested routers with `use`, not with `get`.                                              | Вкладені роутери я підключаю через `use`, а не через `get`.                                 |
 | I call `preventDefault` in the submit handler, so the page does not reload.                     | Я викликаю `preventDefault` в обробнику submit, щоб сторінка не перезавантажувалась.         |
+| Roles are stored in constants, so the model and the access check use the same values.           | Ролі зберігаються в константах, тому модель і перевірка доступу використовують ті самі значення. |
+| I pass `runValidators: true` to `findByIdAndUpdate`, otherwise enum is not checked.             | Я передаю `runValidators: true` у `findByIdAndUpdate`, інакше `enum` не перевіряється.       |
+| Before I create a branch, I switch to the base branch and pull.                                 | Перед створенням гілки я переходжу на базову гілку і роблю pull.                            |
 | Could you repeat the question, please?                                                          | Чи не могли б ви повторити питання?                                                         |
 | Let me think for a second.                                                                      | Дозвольте секунду подумати.                                                                 |
 | I haven't used it in production, but I know how it works.                                       | Я не використовував це в продакшені, але знаю, як воно працює.                              |
@@ -960,3 +1044,6 @@ try {
 | 2026-11-29 | Тема 2.36: де побачити назву контейнера (`docker ps -a`) |
 | 2026-11-29 | Тема 2.37: пастки автодоповнення (перевірка `02-socket`, завдання 4); 3 слова |
 | 2026-11-29 | Тема 2.38: `is not defined` усередині `try`, `Invalid Date`; 1 повідомлення |
+| 2026-12-01 | Тема 2.43: користувачі з ролями `admin` / `visitor`, `enum`, `runValidators`; 5 слів, 2 фрази, 1 повідомлення |
+| 2026-12-02 | Тема 2.44: початок роботи з git (fetch, pull, switch, `dev_game`); 4 слова, 1 фраза, 3 повідомлення |
+| 2026-12-02 | Тема 2.45: «would be overwritten by checkout», stash по папках; 3 слова, 1 повідомлення |
