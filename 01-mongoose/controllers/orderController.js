@@ -1,4 +1,4 @@
-const createError = require('http-error');
+const createError = require('http-errors');
 const { Order } = require('../models');
 
 module.exports.getById = async (req, res, next) => {

@@ -6,16 +6,16 @@ const productSchema = new Schema(
       type: String,
       required: true,
       minLength: 2,
-      maxLingth: 50,
+      maxLength: 50,
       trim: true,
     },
     price: { type: Number, required: true, min: 0 },
     category: {
       type: String,
-      enum: ['phones', 'laptop', 'tablets'],
-      inStock: { type: Boolean, default: true },
+      enum: ['phones', 'laptops', 'tablets'],
     },
+    inStock: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
-module.exports = model('product', productSchema);
+module.exports = model('Product', productSchema);

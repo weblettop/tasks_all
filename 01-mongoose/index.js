@@ -12,7 +12,7 @@ const start = async()=>{
 }
 
 start().catch((err)=>{
-  console.err("Unable to start:", err)
+  console.error("Unable to start:", err)
   process.exit(1)
 })
 
