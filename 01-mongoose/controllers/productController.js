@@ -1,4 +1,4 @@
-const createError = require('http-error');
+const createError = require('http-errors');
 const { Product } = require('../models');
 
 module.exports.getAll = async (req, res, next) => {
@@ -8,8 +8,8 @@ module.exports.getAll = async (req, res, next) => {
     if (category) {
       filter.category = category;
     }
-    if ((minPrice, maxPrice)) {
-      filter.price();
+    if (minPrice || maxPrice) {
+      filter.price = {};
       if (minPrice) filter.price.$gte = Number(minPrice);
       if (maxPrice) filter.price.$lte = Number(maxPrice);
     }
@@ -44,12 +44,14 @@ module.exports.getById = async (req, res, next) => {
 
 module.exports.update = async (req, res, next) => {
   try {
-    const product = await findByIdAndUpdate(req.params.id, req.body, {
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      // Mongoose 9: `new: true` застарів (warning у консолі), новий варіант:
+      // returnDocument: 'after',
       new: true,
       runValidators: true,
     });
     if (!product) {
-      return next(createErrror(404, 'Not found product'));
+      return next(createError(404, 'Not found product'));
     }
     res.json(product);
   } catch (err) {
@@ -57,9 +59,9 @@ module.exports.update = async (req, res, next) => {
   }
 };
 
-module.exports.remode = async (req, res, next) => {
+module.exports.remove = async (req, res, next) => {
   try {
-    const product = await Product.findByIdAndDelete(req, params.id);
+    const product = await Product.findByIdAndDelete(req.params.id);
     if (!product) return next(createError(404, 'Not found product'));
     res.status(204).end();
   } catch (err) {

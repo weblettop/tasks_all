@@ -9,7 +9,7 @@ userRouter.route('/:id')
 .patch(userController.update)
 .delete(userController.remove)
 
-userRouter.route('/:id/posts', userController.getUserPosts)
+userRouter.get('/:id/posts', userController.getUserPosts)
 
 module.exports = userRouter
 
