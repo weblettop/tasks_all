@@ -1,0 +1,31 @@
+services:
+  client-prod:
+    build:
+      context: ./client
+      dockerfile: Dockerfile-production
+    ports:
+      - "8080:80"
+    depends_on:
+      - server-prod
+
+  server-prod:
+    build:
+      context: ./server
+      dockerfile: Dockerfile-production
+    environment:
+      DB_URL: mongodb://mongo-prod:27017/chat
+      CLIENT_URL: http://localhost:8080
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo-prod
+    restart: unless-stopped
+
+  mongo-prod:
+    image: mongo:8
+    volumes:
+      - mongo-prod-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo-prod-data:
