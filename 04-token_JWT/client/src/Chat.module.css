@@ -23,7 +23,7 @@
 }
 .form {
   display: flex;
-  display: 8px;
+  gap: 8px;
 }
 .input:last-of-type {
   flex: 1;
